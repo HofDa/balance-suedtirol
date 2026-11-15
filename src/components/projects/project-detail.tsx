@@ -31,6 +31,7 @@ import {
   type ProjectSupportCopy
 } from "./project-support";
 import { withBasePath } from "@/lib/public-path";
+import { absolutePageUrl, absoluteSiteUrl, serializeJsonLd } from "@/lib/site-metadata";
 import { textDisplay, textHeadline } from "@/components/ui/typography";
 
 interface ProjectDetailProps {
@@ -60,37 +61,59 @@ export function ProjectDetail({ project, otherProjects, locale }: ProjectDetailP
   const beforeAfter = project.beforeAfter?.isPlaceholder ? undefined : project.beforeAfter;
   const isHedgehogProject = project.slug === "vorfahrt-fuer-den-igel";
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Project",
-    name: project.title,
-    description: project.summary,
-    image: withBasePath(project.image),
-    location: {
-      "@type": "Place",
-      name: project.municipality,
-      address: {
-        "@type": "PostalAddress",
-        addressRegion: "Südtirol / Alto Adige",
-        addressCountry: "IT"
+  const pageUrl = absolutePageUrl(`/${locale}/projekte/${project.slug}`);
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Project",
+      name: project.title,
+      description: project.summary,
+      url: pageUrl,
+      image: absoluteSiteUrl(project.image),
+      inLanguage: localeTags[locale],
+      areaServed: "Südtirol / Alto Adige",
+      location: {
+        "@type": "Place",
+        name: project.municipality,
+        address: {
+          "@type": "PostalAddress",
+          addressRegion: "Südtirol / Alto Adige",
+          addressCountry: "IT"
+        },
+        geo: project.locationApproximate ? undefined : {
+          "@type": "GeoCoordinates",
+          latitude: project.location.lat,
+          longitude: project.location.lng
+        }
       },
-      geo: project.locationApproximate ? undefined : {
-        "@type": "GeoCoordinates",
-        latitude: project.location.lat,
-        longitude: project.location.lng
-      }
+      // Der Träger führt das Projekt durch; Geldgeber ist er nicht.
+      parentOrganization: project.organizationPending ? undefined : {
+        "@type": "Organization",
+        name: project.organization,
+        address: project.organizationAddress
+      },
+      funder: project.mainSponsor && !project.mainSponsor.isPlaceholder ? {
+        "@type": "Organization",
+        name: project.mainSponsor.name,
+        url: project.mainSponsor.website
+      } : undefined
     },
-    funder: project.organizationPending ? undefined : {
-      "@type": "Organization",
-      name: project.organization
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "b*alance", item: absolutePageUrl(`/${locale}`) },
+        { "@type": "ListItem", position: 2, name: copy.back, item: absolutePageUrl(`/${locale}/projekte`) },
+        { "@type": "ListItem", position: 3, name: project.title, item: pageUrl }
+      ]
     }
-  };
+  ];
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <section className="pt-8 sm:pt-12">
         <Container className="pb-16">

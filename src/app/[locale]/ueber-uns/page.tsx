@@ -1,4 +1,4 @@
-import { localizedAlternates } from "@/lib/site-metadata";
+import { pageMetadata } from "@/lib/site-metadata";
 import Link from "@/components/ui/site-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -19,12 +19,10 @@ const route = "/ueber-uns";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const t = getTranslations(locale).about;
-  return {
-    title: t.eyebrow,
-    description: t.lead,
-    alternates: localizedAlternates(locale, route)
-  };
+  const translations = getTranslations(locale);
+  const t = translations.about;
+  // „Über uns“ aus der Navigation voran: danach wird gesucht, nicht nach der Überschrift.
+  return pageMetadata(locale, route, { title: `${translations.nav[3]} – ${t.title}`, description: t.lead });
 }
 
 /**

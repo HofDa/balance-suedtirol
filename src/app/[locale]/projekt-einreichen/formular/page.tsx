@@ -1,4 +1,4 @@
-import { localizedAlternates } from "@/lib/site-metadata";
+import { pageMetadata } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/config/site";
@@ -30,11 +30,7 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const meta = pageTitles[locale];
-  return {
-    title: meta.title,
-    description: meta.description,
-    alternates: localizedAlternates(locale, route)
-  };
+  return pageMetadata(locale, route, { title: meta.title, description: meta.description });
 }
 
 export default async function SubmissionFormPage({

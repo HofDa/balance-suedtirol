@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { fontVariables } from "@/config/fonts";
 import { isLocale, locales } from "@/config/site";
 import { getTranslations } from "@/config/translations";
-import { localizedAlternates, siteUrl } from "@/lib/site-metadata";
+import { defaultLocale, socialMetadata, siteUrl } from "@/lib/site-metadata";
 import "../globals.css";
 import type { Localized } from "@/lib/i18n";
 
@@ -28,15 +28,20 @@ const metadataByLocale: Localized<{ title: string; description: string }> = {
   }
 };
 
+/** Bergpapier: färbt die Browserleiste auf dem Handy passend zur Kopfzeile. */
+export const viewport: Viewport = { themeColor: "#f7f6f0" };
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const meta = metadataByLocale[isLocale(locale) ? locale : "de"];
+  const resolvedLocale = isLocale(locale) ? locale : defaultLocale;
+  const meta = metadataByLocale[resolvedLocale];
 
   return {
     metadataBase: siteUrl,
     title: { default: meta.title, template: "%s | b*alance" },
     description: meta.description,
-    alternates: localizedAlternates(isLocale(locale) ? locale : "de"),
+    applicationName: "b*alance",
+    ...socialMetadata(resolvedLocale, "", meta),
   };
 }
 

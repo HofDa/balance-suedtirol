@@ -37,6 +37,7 @@ export default function nextConfig(phase: string): NextConfig {
               {
                 source: "/:path*",
                 headers: [
+                  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
                   { key: "X-Content-Type-Options", value: "nosniff" },
                   { key: "X-Frame-Options", value: "SAMEORIGIN" },
                   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -53,6 +54,9 @@ export default function nextConfig(phase: string): NextConfig {
     // Next 15.5 can race while merging route manifests in the webpack worker,
     // leaving a valid route bundle out of app-paths-manifest.json.
     experimental: {
+      // Eigene 404-Seite trotz Root-Layout unter `[locale]`: siehe
+      // src/app/global-not-found.tsx.
+      globalNotFound: true,
       webpackBuildWorker: false,
     },
   };

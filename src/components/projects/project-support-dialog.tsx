@@ -123,7 +123,7 @@ export function ProjectSupportDialog({
 
             {supportType !== "volunteering" ? (
               <div>
-                <label className="mb-2 block text-xs font-bold text-[var(--color-ink)]">{copy.amount}</label>
+                <label htmlFor="support-amount" className="mb-2 block text-xs font-bold text-[var(--color-ink)]">{copy.amount}</label>
                 <div className="mb-3 grid grid-cols-4 gap-2">
                   {[25, 50, 100, 250].map((value) => (
                     <button
@@ -138,7 +138,9 @@ export function ProjectSupportDialog({
                   ))}
                 </div>
                 <input
+                  id="support-amount"
                   type="number"
+                  inputMode="numeric"
                   min={1}
                   required
                   value={amount}

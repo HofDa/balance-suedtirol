@@ -1,4 +1,4 @@
-import { localizedAlternates } from "@/lib/site-metadata";
+import { pageMetadata } from "@/lib/site-metadata";
 import Link from "@/components/ui/site-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -19,11 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getTranslations(locale);
-  return {
-    title: t.carbonStance.eyebrow,
-    description: t.featured.stanceTeaser,
-    alternates: localizedAlternates(locale, route)
-  };
+  return pageMetadata(locale, route, { title: t.carbonStance.eyebrow, description: t.featured.stanceTeaser });
 }
 
 /**

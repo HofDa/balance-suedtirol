@@ -1,6 +1,6 @@
 """
 Erzeugt src/components/home/logo-butterfly.tsx: den Schmetterling aus dem
-Logo (public/balance-logo-transparent.png) als Vektorform, für den Abschluss
+Logo (assets-source/logo/balance-logo-transparent.png) als Vektorform, für den Abschluss
 der Startseite, wo er auf dem Leitsatz landet.
 
 Der Schmetterling wird aus dem Logo ausgeschnitten, über den Alphakanal
@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "public/balance-logo-transparent.png"
+SRC = ROOT / "assets-source/logo/balance-logo-transparent.png"
 OUT = ROOT / "src/components/home/logo-butterfly.tsx"
 CROP = (750, 170, 1370, 625)  # x0, y0, x1, y1: nur der Schmetterling
 EPS = 0.7  # Vereinfachung in Pixeln des Logos

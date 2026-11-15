@@ -11,7 +11,10 @@ import { Achievements } from "@/components/home/achievements";
 import { Partners } from "@/components/home/partners";
 import { ImpactBridge } from "@/components/home/impact-bridge";
 import { HomeMotionController } from "@/components/home/home-motion-controller";
-import { isLocale } from "@/config/site";
+import { isLocale, siteConfig } from "@/config/site";
+import { getTranslations } from "@/config/translations";
+import { localeTags } from "@/lib/i18n";
+import { absolutePageUrl, serializeJsonLd } from "@/lib/site-metadata";
 
 /**
  * Die Startseite erzählt linear: Was Südtirol besitzt, was es leistet, was
@@ -24,8 +27,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
+  // Nur `WebSite`, bewusst kein `Organization`: Wer die Plattform trägt, ist
+  // noch nicht entschieden, und strukturierte Daten dürfen das nicht vorwegnehmen.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: siteConfig.name,
+    url: absolutePageUrl(`/${locale}`),
+    inLanguage: localeTags[locale],
+    description: getTranslations(locale).whatIs.lead
+  };
+
   return (
     <div data-home-page>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <HomeMotionController />
       <Hero locale={locale} />
       <BiodiversityRichness locale={locale} />

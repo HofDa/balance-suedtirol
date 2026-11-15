@@ -1,5 +1,4 @@
-import { localizedAlternates } from "@/lib/site-metadata";
-import { Suspense } from "react";
+import { absolutePageUrl, pageMetadata, serializeJsonLd } from "@/lib/site-metadata";
 import Link from "@/components/ui/site-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -24,11 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) return {};
   const page = getTranslations(locale).projectsPage;
   const route = "/projekte";
-  return {
-    title: page.title.replace(/\.$/, ""),
-    description: page.copy,
-    alternates: localizedAlternates(locale, route)
-  };
+  return pageMetadata(locale, route, { title: page.title.replace(/\.$/, ""), description: page.copy });
 }
 
 export default async function ProjectsPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -43,8 +38,21 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
     categories.map(({ id, label }) => [id, label])
   ) as Record<ProjectCategoryId, string>;
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: page.title.replace(/\.$/, ""),
+    itemListElement: localizedProjects.map((project, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: project.title,
+      url: absolutePageUrl(`/${locale}/projekte/${project.slug}`)
+    }))
+  };
+
   return (
     <section className="py-14 sm:py-20">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <Container>
         <div className="max-w-3xl">
           <Label size="section">{page.eyebrow}</Label>
@@ -54,8 +62,6 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
           </p>
         </div>
 
-        {/* useSearchParams braucht eine Suspense-Grenze, sonst scheitert das Prerendering. */}
-        <Suspense fallback={<div className="mt-12 h-96" aria-hidden />}>
           <ProjectListClient
             projects={localizedProjects}
             locale={locale}
@@ -72,7 +78,6 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
             }}
             categoryLabels={categoryLabels}
           />
-        </Suspense>
 
         <aside className="mt-14 flex flex-col gap-6 rounded-[var(--radius-xl)] bg-[var(--color-sage)]/55 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
           <div className="max-w-2xl">

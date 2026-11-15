@@ -1,4 +1,4 @@
-import { localizedAlternates } from "@/lib/site-metadata";
+import { pageMetadata } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -19,11 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getTranslations(locale).methodology;
-  return {
-    title: t.metaTitle,
-    description: t.metaDescription,
-    alternates: localizedAlternates(locale, route)
-  };
+  return pageMetadata(locale, route, { title: t.metaTitle, description: t.metaDescription });
 }
 
 type EvidenceStatus = "anchor" | "derived" | "assumption";

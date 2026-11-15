@@ -74,10 +74,10 @@ export function TourToolbar({
         className={cn("inline-flex min-h-11 shrink-0 items-center tour:hidden", focusRingTool)}
       >
         <Image
-          src={withBasePath("/balance-logo-harmonized.svg")}
+          src={withBasePath("/balance-logo.webp")}
           alt=""
-          width={1280}
-          height={610}
+          width={448}
+          height={214}
           sizes="64px"
           className="h-8 w-16 object-contain"
         />

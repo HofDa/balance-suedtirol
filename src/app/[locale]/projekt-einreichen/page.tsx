@@ -1,4 +1,5 @@
-import { localizedAlternates } from "@/lib/site-metadata";
+import { getTranslations } from "@/config/translations";
+import { pageMetadata } from "@/lib/site-metadata";
 import Link from "@/components/ui/site-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -146,11 +147,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const copy = pageCopy[locale];
-  return {
-    title: copy.eyebrow,
-    description: copy.copy,
-    alternates: localizedAlternates(locale, route)
-  };
+  return pageMetadata(locale, route, {
+    title: `${getTranslations(locale).submitProject} – ${copy.eyebrow}`,
+    description: copy.copy
+  });
 }
 
 export default async function SubmitProjectPage({

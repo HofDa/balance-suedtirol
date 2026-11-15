@@ -20,6 +20,25 @@ enum ProjectStatus {
   ARCHIVED
 }
 
+enum DonationStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum SupportRequestType {
+  SPONSORSHIP
+  VOLUNTEERING
+}
+
+enum InboxStatus {
+  NEW
+  IN_PROGRESS
+  DONE
+  SPAM
+}
+
 enum OrganizationRole {
   OWNER
   ADMIN
@@ -69,6 +88,9 @@ model Project {
   latitude         Decimal?        @db.Decimal(9, 6)
   longitude        Decimal?        @db.Decimal(9, 6)
   fundingGoalCents Int?
+  // Zwischenspeicher für Karten und Listen. Maßgeblich ist die Summe der
+  // Spenden mit Status SUCCEEDED; der Wert wird nur vom Zahlungs-Webhook
+  // fortgeschrieben, nie von einer Anfrage aus dem Browser.
   fundedCents      Int             @default(0)
   publishedAt      DateTime?
   createdAt        DateTime        @default(now())
@@ -79,6 +101,8 @@ model Project {
   impactMetrics    ProjectImpactMetric[]
   updates          ProjectUpdate[]
   savedBy          SavedProject[]
+  donations        Donation[]
+  supportRequests  SupportRequest[]
 
   @@index([status, publishedAt])
   @@index([municipality])
@@ -172,4 +196,82 @@ model ScoreResult {
   modelVersion      String
   sessionId         String      @unique
   session           TourSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+// --- Unterstützung -----------------------------------------------------------
+// Welcher Zahlungsanbieter es wird und wer das Geld entgegennimmt, ist noch
+// offen (siehe docs/ARCHITECTURE.md). Die Tabellen legen sich deshalb auf
+// keinen Anbieter fest: `provider` und die Anbieter-IDs sind freie Texte.
+
+// Eine Zeile je Zahlungsversuch. Beträge in Cent, nie als Kommazahl.
+model Donation {
+  id                String         @id @default(cuid())
+  status            DonationStatus @default(PENDING)
+  amountCents       Int
+  currency          String         @default("EUR")
+  provider          String
+  // ID der Zahlung beim Anbieter; eindeutig, damit ein doppelt zugestellter
+  // Webhook dieselbe Spende nicht zweimal verbucht.
+  providerPaymentId String?        @unique
+  donorName         String?
+  donorEmail        String?
+  // Spende nicht namentlich auf der Projektseite nennen.
+  isAnonymous       Boolean        @default(true)
+  locale            String         @default("de")
+  projectId         String
+  project           Project        @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  createdAt         DateTime       @default(now())
+  paidAt            DateTime?
+  refundedAt        DateTime?
+
+  @@index([projectId, status])
+  @@index([donorEmail])
+}
+
+// Rohprotokoll der Webhooks des Zahlungsanbieters. `providerEventId` ist
+// eindeutig: Ein bereits gespeichertes Ereignis wird nicht erneut verarbeitet.
+model PaymentEvent {
+  id              String    @id @default(cuid())
+  provider        String
+  providerEventId String
+  type            String
+  payload         Json
+  receivedAt      DateTime  @default(now())
+  processedAt     DateTime?
+
+  @@unique([provider, providerEventId])
+}
+
+// Anfragen zu Sponsoring und Mitarbeit aus dem Unterstützen-Dialog, die heute
+// als vorausgefüllte E-Mail laufen.
+model SupportRequest {
+  id          String             @id @default(cuid())
+  type        SupportRequestType
+  status      InboxStatus        @default(NEW)
+  name        String?
+  email       String
+  message     String?
+  amountCents Int?
+  locale      String             @default("de")
+  projectId   String
+  project     Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt   DateTime           @default(now())
+
+  @@index([status, createdAt])
+}
+
+// Eingereichte Projektvorschläge aus /projekt-einreichen/formular. `values`
+// trägt die Formularfelder unverändert, damit eine Änderung am Formular keine
+// Migration braucht; daraus entsteht nach der Prüfung ein `Project`.
+model ProjectSubmission {
+  id           String      @id @default(cuid())
+  status       InboxStatus @default(NEW)
+  projectName  String
+  municipality String?
+  contactEmail String
+  locale       String      @default("de")
+  values       Json
+  createdAt    DateTime    @default(now())
+
+  @@index([status, createdAt])
 }

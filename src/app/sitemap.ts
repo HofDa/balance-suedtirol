@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { locales } from "@/config/site";
 import { projects } from "@/data/projects";
-import { absoluteSiteUrl } from "@/lib/site-metadata";
+import { absolutePageUrl, languageAlternates } from "@/lib/site-metadata";
 
 // Statischer Export (`output: "export"` für GitHub Pages) verlangt das ausdrücklich.
 export const dynamic = "force-static";
@@ -22,20 +22,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { route: "/datenschutz", priority: 0.3, changeFrequency: "yearly" as const }
   ];
 
-  const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
 
   for (const { route, priority, changeFrequency } of staticRoutes) {
     for (const locale of locales) {
       entries.push({
-        url: absoluteSiteUrl(`/${locale}${route}`),
-        lastModified: now,
+        url: absolutePageUrl(`/${locale}${route}`),
         changeFrequency,
         priority,
         alternates: {
-          languages: Object.fromEntries(
-            locales.map((lang) => [lang, absoluteSiteUrl(`/${lang}${route}`)])
-          )
+          languages: languageAlternates(route, absolutePageUrl)
         }
       });
     }
@@ -45,14 +41,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const route = `/projekte/${project.slug}`;
     for (const locale of locales) {
       entries.push({
-        url: absoluteSiteUrl(`/${locale}${route}`),
-        lastModified: now,
+        url: absolutePageUrl(`/${locale}${route}`),
         changeFrequency: "weekly",
         priority: 0.8,
         alternates: {
-          languages: Object.fromEntries(
-            locales.map((lang) => [lang, absoluteSiteUrl(`/${lang}${route}`)])
-          )
+          languages: languageAlternates(route, absolutePageUrl)
         }
       });
     }

@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useState, useMemo } from "react";
-import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { Search, Check, SlidersHorizontal, ChevronDown } from "lucide-react";
 import { ProjectCardView } from "@/components/projects/project-card-view";
 import type { ProjectListItem, ProjectStatus } from "@/types/project";
@@ -43,11 +42,18 @@ export function ProjectListClient({
   cardCopy,
   categoryLabels
 }: ProjectListClientProps) {
-  const searchParams = useSearchParams();
-  const requestedCategory = searchParams.get("kategorie") || searchParams.get("thema");
-  const initialCategory = categories.some(({ id }) => id === requestedCategory) ? requestedCategory as ProjectCategoryId : "all";
-
-  const [selectedCategory, setSelectedCategory] = useState<ProjectCategoryId | "all">(initialCategory);
+  // Die Vorauswahl aus der Adresse (`?kategorie=`) wird erst nach dem Laden
+  // gelesen. `useSearchParams` würde die ganze Liste aus dem vorab erzeugten
+  // HTML nehmen: Suchmaschinen und Besuchende ohne JavaScript sähen dann kein
+  // einziges Projekt.
+  const [selectedCategory, setSelectedCategory] = useState<ProjectCategoryId | "all">("all");
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("kategorie") || params.get("thema");
+    if (categories.some(({ id }) => id === requested)) setSelectedCategory(requested as ProjectCategoryId);
+    // Nur beim ersten Laden: Danach bestimmt die Auswahl auf der Seite.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [selectedStatus, setSelectedStatus] = useState<ProjectStatus | "all">("all");
   const [selectedCrowdfunding, setSelectedCrowdfunding] = useState<CrowdfundingFilter>("all");
   const [selectedPhase, setSelectedPhase] = useState<ProjectPhase | "all">("all");

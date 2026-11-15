@@ -1,4 +1,4 @@
-import { localizedAlternates } from "@/lib/site-metadata";
+import { pageMetadata } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TourAppShell } from "@/features/house-tour/components/tour-app-shell";
@@ -29,11 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const meta = pageLabels[locale];
-  return {
-    title: meta.title,
-    description: meta.description,
-    alternates: localizedAlternates(locale, route)
-  };
+  return pageMetadata(locale, route, { title: meta.title, description: meta.description });
 }
 
 export default async function HouseTourPage({ params }: { params: Promise<{ locale: string }> }) {

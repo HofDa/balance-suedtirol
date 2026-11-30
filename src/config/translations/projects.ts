@@ -148,7 +148,7 @@ export const projectsCopy = {
       confirm: "Anfrage per E-Mail senden",
       requestNote: "Es wird noch nichts bezahlt. Wir melden uns persönlich mit allen Details."
     },
-    card: { view: "Projekt ansehen", of: "von", supporters: "Unterstützer:innen", funding: "Finanzierung", open: "offen", status: "Projektstatus", mainSponsor: "Hauptinvestor:in", placeholder: "Platzhalter", partner: "Partner:innen", sponsorOpen: "Hier könnte Ihr Logo oder Name stehen" }
+    card: { view: "Projekt ansehen", of: "von", supporters: "Unterstützer:innen", funding: "Finanzierung", open: "offen", status: "Projektstatus", comingSoon: "Demnächst", mainSponsor: "Hauptinvestor:in", placeholder: "Platzhalter", partner: "Partner:innen", sponsorOpen: "Hier könnte Ihr Logo oder Name stehen" }
   },
   it: {
     projectSubmission: {
@@ -299,7 +299,7 @@ export const projectsCopy = {
       confirm: "Invia richiesta via e-mail",
       requestNote: "Non si paga ancora nulla. Ti ricontattiamo personalmente con tutti i dettagli."
     },
-    card: { view: "Vedi il progetto", of: "su", supporters: "sostenitori", funding: "Finanziamento", open: "mancanti", status: "Stato del progetto", mainSponsor: "Investitore principale", placeholder: "Segnaposto", partner: "Partner", sponsorOpen: "Qui potrebbe esserci il tuo logo o nome" }
+    card: { view: "Vedi il progetto", of: "su", supporters: "sostenitori", funding: "Finanziamento", open: "mancanti", status: "Stato del progetto", comingSoon: "Prossimamente", mainSponsor: "Investitore principale", placeholder: "Segnaposto", partner: "Partner", sponsorOpen: "Qui potrebbe esserci il tuo logo o nome" }
   },
   en: {
     projectSubmission: {
@@ -450,6 +450,6 @@ export const projectsCopy = {
       confirm: "Send request by email",
       requestNote: "Nothing is paid yet. We will get back to you personally with all the details."
     },
-    card: { view: "View project", of: "of", supporters: "supporters", funding: "Funding", open: "remaining", status: "Project status", mainSponsor: "Lead investor", placeholder: "Placeholder", partner: "Partner", sponsorOpen: "Your logo or name could appear here" }
+    card: { view: "View project", of: "of", supporters: "supporters", funding: "Funding", open: "remaining", status: "Project status", comingSoon: "Coming soon", mainSponsor: "Lead investor", placeholder: "Placeholder", partner: "Partner", sponsorOpen: "Your logo or name could appear here" }
   }
 } as const;

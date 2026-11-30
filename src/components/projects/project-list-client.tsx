@@ -20,7 +20,7 @@ interface ProjectListClientProps {
   categories: Array<{ id: ProjectCategoryId; label: string }>;
   allCategoryLabel: string;
   copy: ReturnType<typeof getTranslations>["projectsPage"];
-  cardCopy: { view: string; status: string; mainSponsor: string; placeholder: string; partner: string; sponsorOpen: string };
+  cardCopy: { view: string; status: string; comingSoon: string; mainSponsor: string; placeholder: string; partner: string; sponsorOpen: string };
   categoryLabels: Record<ProjectCategoryId, string>;
 }
 
@@ -267,6 +267,7 @@ export function ProjectListClient({
               copy={{
                 view: cardCopy.view,
                 status: cardCopy.status,
+                comingSoon: cardCopy.comingSoon,
                 statusValue: copy.statuses[project.status],
                 mainSponsor: cardCopy.mainSponsor,
                 placeholder: cardCopy.placeholder,

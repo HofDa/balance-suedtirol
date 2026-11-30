@@ -77,6 +77,7 @@ const projectCatalog: Project[] = [
   },
   {
     slug: "millander-au-erweiterung",
+    comingSoon: true,
     title: "Millander Au – Erweiterung",
     summary:
       "Die Millander Au bei Brixen soll um eine ehemalige Apfelanlage wachsen: Teich, Feuchtwiese und Hecken für rund 130 Vogelarten im Jahr.",
@@ -222,7 +223,7 @@ const projectCatalog: Project[] = [
 ];
 
 // Temporarily unpublished; remove the slug here to make the project public again.
-const hiddenProjectSlugs = new Set(["frangarter-moeser"]);
+const hiddenProjectSlugs = new Set(["frangarter-moeser", "widumwiese-kiens"]);
 
 export const projects: Project[] = projectCatalog.filter(
   (project) => !hiddenProjectSlugs.has(project.slug)
@@ -544,6 +545,9 @@ const projectTranslations: Record<Exclude<Locale, "de">, Record<string, Partial<
   }
 };
 
+/** Projekte mit eigener Detailseite; „demnächst“ erscheint nur als Kachel ohne Link. */
+export const projectsWithDetailPage = projects.filter((project) => !project.comingSoon);
+
 export function getProjects(locale: Locale): Project[] {
   if (locale === "de") return projects;
   return projects.map((project) => ({ ...project, ...projectTranslations[locale][project.slug] }));
@@ -561,6 +565,7 @@ export function toProjectCardData(project: Project): ProjectCardData {
     image: project.image,
     imageCaption: project.imageCaption,
     mainSponsor: project.mainSponsor,
+    comingSoon: project.comingSoon,
     additionalSponsorCount: project.otherSponsors?.length ?? 0
   };
 }

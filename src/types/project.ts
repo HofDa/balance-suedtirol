@@ -21,6 +21,8 @@ export type Project = {
   /** The first habitat is the project's primary visual category. */
   categoryIds: ProjectCategoryId[];
   status: ProjectStatus;
+  /** Kachel sichtbar, aber noch ohne Detailseite: Statt des Status steht „Demnächst“. */
+  comingSoon?: boolean;
   municipality: string;
   organization: string;
   /** Träger noch offen; deshalb keinen Prüfhinweis anzeigen. */
@@ -99,6 +101,7 @@ export type ProjectCardData = Pick<
   | "image"
   | "imageCaption"
   | "mainSponsor"
+  | "comingSoon"
 > & { additionalSponsorCount: number };
 
 export type ProjectListItem = ProjectCardData & Pick<Project, "goal" | "funded">;

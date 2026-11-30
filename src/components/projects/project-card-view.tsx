@@ -17,6 +17,7 @@ export type ProjectCardViewCopy = {
   view: string;
   status: string;
   statusValue: string;
+  comingSoon: string;
   mainSponsor: string;
   placeholder: string;
   partner: string;
@@ -41,13 +42,18 @@ export function ProjectCardView({
   transitionName?: string;
 }) {
   const primaryCategory = project.categoryIds[0];
+  // Noch ohne Detailseite: keine Verlinkung, kein Hover-Zoom, „Demnächst“ statt Status.
+  const comingSoon = project.comingSoon === true;
 
   return (
     // Genau ein Link pro Karte: er liegt über der gesamten Fläche (after:inset-0).
     // Vorher führten Bild, Titel und Button als drei getrennte Links zum selben Ziel.
     <article
       style={transitionName ? { viewTransitionName: transitionName } : undefined}
-      className="group relative flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white transition duration-300 hover:border-[var(--color-forest)]/30 hover:shadow-[var(--shadow-hover)] focus-within:ring-2 focus-within:ring-[var(--color-forest)] focus-within:ring-offset-2">
+      className={cn(
+        "group relative flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white transition duration-300",
+        !comingSoon && "hover:border-[var(--color-forest)]/30 hover:shadow-[var(--shadow-hover)] focus-within:ring-2 focus-within:ring-[var(--color-forest)] focus-within:ring-offset-2"
+      )}>
       <ProjectCategoryMarker categoryId={primaryCategory} />
       <div className="relative aspect-[16/10] overflow-hidden bg-[var(--color-sage)]/40">
         <Image
@@ -55,7 +61,7 @@ export function ProjectCardView({
           alt=""
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          className="object-cover transition duration-500 group-hover:scale-[1.03]"
+          className={cn("object-cover transition duration-500", !comingSoon && "group-hover:scale-[1.03]")}
         />
         {(project.imageCaption || project.image === "/placeholder-grid.svg") && (
           <p className="absolute inset-x-0 bottom-0 bg-white/90 px-4 py-2 text-xs text-[var(--color-muted)]">{project.imageCaption ?? getTranslations(locale).projectDetail.imagePending}</p>
@@ -86,14 +92,18 @@ export function ProjectCardView({
           <span className="truncate">{project.organization}</span>
         </p>
 
-        <h3 className={cn(textTitleTight, "mt-2 text-[var(--color-ink)] transition-colors group-hover:text-[var(--color-forest)]")}>
-          <Link
-            href={`/${locale}/projekte/${project.slug}`}
-            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
-          >
-            {project.title}
-            <span className="sr-only"> – {copy.view}</span>
-          </Link>
+        <h3 className={cn(textTitleTight, "mt-2 text-[var(--color-ink)] transition-colors", !comingSoon && "group-hover:text-[var(--color-forest)]")}>
+          {comingSoon ? (
+            project.title
+          ) : (
+            <Link
+              href={`/${locale}/projekte/${project.slug}`}
+              className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+            >
+              {project.title}
+              <span className="sr-only"> – {copy.view}</span>
+            </Link>
+          )}
         </h3>
 
         <p className="mt-2 line-clamp-3 text-sm leading-6 text-[var(--color-muted)]">{project.summary}</p>
@@ -116,13 +126,15 @@ export function ProjectCardView({
             <span className="min-w-0 text-xs text-[var(--color-muted)]">
               <span className="block">{copy.status}</span>
               <span className="mt-0.5 block font-bold text-[var(--color-ink)]">
-                {copy.statusValue}
+                {comingSoon ? copy.comingSoon : copy.statusValue}
               </span>
             </span>
+            {!comingSoon && (
             <span className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] bg-[var(--color-forest)] px-3.5 text-sm font-semibold text-white transition-colors group-hover:bg-[var(--color-ink)]" aria-hidden>
               {copy.view}
               <ArrowIcon />
             </span>
+            )}
           </div>
         </div>
       </div>

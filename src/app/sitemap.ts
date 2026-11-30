@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { locales } from "@/config/site";
-import { projects } from "@/data/projects";
+import { projectsWithDetailPage } from "@/data/projects";
 import { absoluteSiteUrl } from "@/lib/site-metadata";
 
 // Statischer Export (`output: "export"` für GitHub Pages) verlangt das ausdrücklich.
@@ -41,7 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  for (const project of projects) {
+  for (const project of projectsWithDetailPage) {
     const route = `/projekte/${project.slug}`;
     for (const locale of locales) {
       entries.push({

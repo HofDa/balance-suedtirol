@@ -19,6 +19,7 @@ export function ProjectCard({ project, locale }: { project: Project; locale: Loc
       copy={{
         view: translations.card.view,
         status: translations.card.status,
+        comingSoon: translations.card.comingSoon,
         statusValue: translations.projectsPage.statuses[project.status],
         mainSponsor: translations.card.mainSponsor,
         placeholder: translations.card.placeholder,

@@ -65,6 +65,7 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
             cardCopy={{
               view: translations.card.view,
               status: translations.card.status,
+              comingSoon: translations.card.comingSoon,
               mainSponsor: translations.card.mainSponsor,
               placeholder: translations.card.placeholder,
               partner: translations.card.partner,

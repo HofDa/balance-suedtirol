@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProjects, projects } from "@/data/projects";
+import { getProjects, projectsWithDetailPage } from "@/data/projects";
 import { isLocale, locales } from "@/config/site";
 import { ProjectDetail } from "@/components/projects/project-detail";
 import { absoluteSiteUrl, localizedAlternates } from "@/lib/site-metadata";
@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const project = getProjects(locale).find((item) => item.slug === slug);
-  if (!project) notFound();
+  if (!project || project.comingSoon) notFound();
 
   const url = absoluteSiteUrl(`/${locale}/projekte/${slug}`);
   const image = absoluteSiteUrl(project.image);
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export function generateStaticParams() {
-  return projects.flatMap((project) => locales.map((locale) => ({ locale, slug: project.slug })));
+  return projectsWithDetailPage.flatMap((project) => locales.map((locale) => ({ locale, slug: project.slug })));
 }
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
@@ -45,7 +45,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   if (!isLocale(locale)) notFound();
   const localizedProjects = getProjects(locale);
   const project = localizedProjects.find((item) => item.slug === slug);
-  if (!project) notFound();
+  if (!project || project.comingSoon) notFound();
 
   const otherProjects = localizedProjects.filter((item) => item.slug !== project.slug);
 

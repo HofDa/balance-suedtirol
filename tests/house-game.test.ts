@@ -4,7 +4,7 @@ import { availableRooms } from "../src/features/house-tour/config/rooms";
 import { everydayUnits } from "../src/features/house-tour/config/game-copy";
 import { optionIcons } from "../src/features/house-tour/config/option-icons";
 import { presetsOnly } from "../src/features/house-tour/model/calculator";
-import { SOUTH_TYROL_HOUSEHOLD_KWH_PER_PERSON, bestCaseSaving, optionValues, presetFor, totalValues } from "../src/features/house-tour/model/calculator";
+import { SOUTH_TYROL_HOUSEHOLD_KWH_PER_PERSON, alternativeValues, bestCaseSaving, bestSaving, optionValues, presetFor, totalValues } from "../src/features/house-tour/model/calculator";
 import { POINTS, co2Contributions, discovery, levers, whatIfTotals } from "../src/features/house-tour/model/game";
 import { answerRange, electricityShare, heatingBillUnit, landmark, yearInPictures } from "../src/features/house-tour/model/everyday";
 import { initialTourState, restoreTourState, tourReducer } from "../src/features/house-tour/model/reducer";
@@ -64,6 +64,26 @@ test("ein Hebel empfiehlt nie etwas, das der Artenvielfalt schadet", () => {
       assert.ok((lever.best.impact.biodiversity ?? 0) >= (lever.current.impact.biodiversity ?? 0), lever.questionId);
       assert.ok(!lever.best.regionalAverage, lever.questionId);
     }
+  }
+});
+
+test("auch der Satz unter der Antwort empfiehlt nie Schotter oder „Weiß ich nicht“", () => {
+  const savingFor = (questionId: string, optionId: string) => {
+    const answers = { [questionId]: optionId };
+    const item = question(questionId);
+    const current = item.options.find((option) => option.id === optionId)!;
+    const results = item.options.map((option) => ({ option, values: alternativeValues(questionId, option.id, answers, {}) }));
+    return bestSaving(current, optionValues(questionId, optionId, answers, {}), results);
+  };
+  assert.equal(savingFor("garden-ground", "lawn").option?.id, "natural-bed");
+  // Das Beet ist schon die beste Wahl für die Natur: Schotter spart zwar Wasser, ist aber keine Empfehlung.
+  assert.equal(savingFor("garden-ground", "natural-bed").option, undefined);
+  assert.equal(bestCaseSaving("garden-ground", { "garden-ground": "natural-bed" }, {}).waterL, 0);
+  for (const item of allQuestions) for (const option of item.options) {
+    const best = savingFor(item.id, option.id).option;
+    if (!best) continue;
+    assert.ok((best.impact.biodiversity ?? 0) >= (option.impact.biodiversity ?? 0), `${item.id}/${option.id}`);
+    assert.ok(!best.regionalAverage, `${item.id}/${option.id}`);
   }
 });
 

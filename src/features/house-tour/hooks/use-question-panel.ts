@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { AnnualValues, TourQuestion, TourRoom } from "../model/types";
 import { getRoomProgress } from "../model/scoring";
-import { alternativeValues, bestCaseSavingFromValues } from "../model/calculator";
+import { alternativeValues, bestSaving } from "../model/calculator";
 import { answerRange } from "../model/everyday";
 
 export function useQuestionPanelInteraction({
@@ -138,15 +138,11 @@ export function useQuestionMetrics(question: TourQuestion, answers: Record<strin
   );
   const selectedResult = optionResults.find(({ option }) => option.id === selected);
   const selectedValues = selectedResult?.values ?? null;
-  const saving = selectedValues
-    ? bestCaseSavingFromValues(selectedValues, optionResults.map(({ values }) => values))
-    : null;
-  // Dieselbe Wahl wie in `bestCaseSavingFromValues`: die Option mit dem
-  // geringsten CO₂, damit der Satz sagt, womit die Ersparnis erreicht wäre.
-  const savingOption = optionResults.reduce<(typeof optionResults)[number] | undefined>(
-    (best, item) => (!best || item.values.co2Kg < best.values.co2Kg ? item : best),
-    undefined
-  )?.option;
+  // Ersparnis und die Antwort, mit der sie erreicht wäre, aus derselben Wahl:
+  // nur empfehlbare Antworten, also nie Schotter statt Beet.
+  const best = selectedResult ? bestSaving(selectedResult.option, selectedResult.values, optionResults) : null;
+  const saving = best?.saving ?? null;
+  const savingOption = best?.option;
   const range = selectedValues
     ? answerRange(question.id, selectedValues, optionResults.map(({ values }) => values))
     : null;

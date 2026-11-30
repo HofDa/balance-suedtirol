@@ -497,11 +497,25 @@ export function bestCaseSaving(
   const current = answers[questionId];
   if (!question || !current) return emptyValues;
 
+  const currentOption = question.options.find((option) => option.id === current);
+  if (!currentOption) return emptyValues;
   const currentValues = optionValues(questionId, current, answers, adjustments);
-  const optionResults = question.options.map((option) =>
-    alternativeValues(questionId, option.id, answers, adjustments)
-  );
-  return bestCaseSavingFromValues(currentValues, optionResults);
+  const optionResults = question.options.map((option) => ({
+    option,
+    values: alternativeValues(questionId, option.id, answers, adjustments)
+  }));
+  return bestSaving(currentOption, currentValues, optionResults).saving;
+}
+
+/**
+ * Ob eine andere Antwort als Empfehlung taugt. Schotter spart Gießwasser,
+ * wäre als Empfehlung aber eine gegen die Artenvielfalt; deshalb gilt nur,
+ * was bei der Biodiversität mindestens gleichauf liegt. „Weiß ich nicht“ ist
+ * ein Südtirol-Durchschnitt und keine Handlungsoption. Dieselbe Regel gilt im
+ * Satz unter der Antwort und bei den Hebeln der Bilanz.
+ */
+export function isRecommendable(option: TourOption, current: TourOption) {
+  return !option.regionalAverage && (option.impact.biodiversity ?? 0) >= (current.impact.biodiversity ?? 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -527,19 +541,30 @@ const de = (digits = 0, tag = "de-DE") => {
   return formatter;
 };
 
-/** Ersparnis des CO₂-ärmsten Ergebnisses, wenn Optionswerte bereits berechnet sind. */
-export function bestCaseSavingFromValues(
+/**
+ * Die CO₂-ärmste empfehlbare Antwort und ihre Ersparnis, wenn die Optionswerte
+ * bereits berechnet sind. Ohne bessere Antwort fehlt `option`, die Ersparnis
+ * ist null.
+ */
+export function bestSaving(
+  current: TourOption,
   currentValues: AnnualValues,
-  optionResults: readonly AnnualValues[]
-): AnnualValues {
-  let best = currentValues;
+  optionResults: readonly { option: TourOption; values: AnnualValues }[]
+): { option?: TourOption; saving: AnnualValues } {
+  let best: { option: TourOption; values: AnnualValues } | undefined;
   for (const candidate of optionResults) {
-    if (candidate.co2Kg < best.co2Kg) best = candidate;
+    if (candidate.option.id === current.id || !isRecommendable(candidate.option, current)) continue;
+    if (candidate.values.co2Kg >= (best ?? { values: currentValues }).values.co2Kg) continue;
+    best = candidate;
   }
+  if (!best) return { saving: emptyValues };
   return {
-    co2Kg: Math.max(0, currentValues.co2Kg - best.co2Kg),
-    waterL: Math.max(0, currentValues.waterL - best.waterL),
-    energyKwh: Math.max(0, currentValues.energyKwh - best.energyKwh)
+    option: best.option,
+    saving: {
+      co2Kg: Math.max(0, currentValues.co2Kg - best.values.co2Kg),
+      waterL: Math.max(0, currentValues.waterL - best.values.waterL),
+      energyKwh: Math.max(0, currentValues.energyKwh - best.values.energyKwh)
+    }
   };
 }
 

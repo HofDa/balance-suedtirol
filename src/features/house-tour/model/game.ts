@@ -1,6 +1,6 @@
 import { availableRooms } from "../config/rooms";
 import { everydayUnits, type EverydayUnit } from "../config/game-copy";
-import { alternativeValues, optionValues, presetsOnly, totalValues } from "./calculator";
+import { alternativeValues, isRecommendable, optionValues, presetsOnly, totalValues } from "./calculator";
 import { BATHTUB_LITERS, CAR_CO2_PER_KM } from "./everyday";
 import type {
   AnnualValues,
@@ -140,8 +140,7 @@ export function levers(
     const now = optionValues(question.id, current.id, answers, adjustments);
     let best: { option: TourOption; values: AnnualValues } | null = null;
     for (const option of question.options) {
-      if (option.id === current.id || option.regionalAverage) continue;
-      if ((option.impact.biodiversity ?? 0) < (current.impact.biodiversity ?? 0)) continue;
+      if (option.id === current.id || !isRecommendable(option, current)) continue;
       const values = alternativeValues(question.id, option.id, answers, adjustments);
       const key = byWater ? "waterL" : "co2Kg";
       if (values[key] >= now[key]) continue;

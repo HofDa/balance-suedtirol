@@ -167,6 +167,16 @@ function TourApp({ locale }: { locale: Locale }) {
     dispatch({ type: "SET_QUESTION", index: state.activeQuestionIndex - 1, open: true });
   }, [dispatch, room, state.activeQuestionIndex]);
 
+  /**
+   * „Raum fortsetzen“ aus der Bilanz: Dort gilt ein Raum erst als fertig, wenn
+   * alles beantwortet ist. Übersprungene Fragen zählen beim normalen Öffnen
+   * als erledigt; ohne Index landete man im Raumabschluss statt bei der Frage.
+   */
+  const continueRoom = useCallback((roomId: RoomId) => {
+    const index = getRoom(roomId)?.questions.findIndex((item) => !state.answers[item.id]) ?? -1;
+    openRoom(roomId, index >= 0 ? index : undefined);
+  }, [openRoom, state.answers]);
+
   const nextRoom = room
     ? [...i18n.rooms.slice(i18n.rooms.indexOf(room) + 1), ...i18n.rooms.slice(0, i18n.rooms.indexOf(room))]
         .find((item) => !completedRooms.includes(item.id))
@@ -278,7 +288,7 @@ function TourApp({ locale }: { locale: Locale }) {
             totalQuestions={totalObjects}
             locale={locale}
             onContinue={openHouse}
-            onOpenRoom={(id) => openRoom(id)}
+            onOpenRoom={continueRoom}
           />
         </div>
         {folder}

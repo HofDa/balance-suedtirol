@@ -48,6 +48,9 @@ function RichText({ parts }: { parts: Rich }) {
   );
 }
 
+/** So viele Hebel zeigt die Bilanz; nur sie rechnen im Was-wäre-wenn mit. */
+const VISIBLE_LEVERS = 5;
+
 const sectionTitle = "text-xl font-semibold tracking-[-0.02em] tour:text-2xl";
 
 /** Zählt sichtbar von der alten zur neuen Zahl: der Was-wäre-wenn-Moment. */
@@ -368,9 +371,24 @@ export function TourResults({
   const lowest = sorted.at(-1) ?? scoreDimensions[0];
 
   const allLevers = useMemo(() => findLevers(answers, adjustments, totals), [answers, adjustments, totals]);
-  const levers = allLevers.slice(0, 5);
-  const hypothetical = useMemo(() => whatIfTotals(answers, adjustments, whatIf), [answers, adjustments, whatIf]);
-  const activeCount = levers.filter((lever) => whatIf[lever.questionId]).length;
+  const levers = allLevers.slice(0, VISIBLE_LEVERS);
+  // Nur die angezeigten Hebel rechnen mit, jeweils mit der Antwort, die ihre
+  // Karte nennt. Ein früher eingeschalteter Hebel, der aus den fünf größten
+  // gefallen ist, ließe sich sonst nicht mehr abschalten und zählte still mit.
+  const activeLevers = levers.filter((lever) => whatIf[lever.questionId]);
+  const hypothetical = useMemo(
+    () => whatIfTotals(
+      answers,
+      adjustments,
+      Object.fromEntries(
+        allLevers.slice(0, VISIBLE_LEVERS)
+          .filter((lever) => whatIf[lever.questionId])
+          .map((lever) => [lever.questionId, lever.best.id])
+      )
+    ),
+    [answers, adjustments, whatIf, allLevers]
+  );
+  const activeCount = activeLevers.length;
   const lessWater = Math.max(0, totals.waterL - hypothetical.waterL);
   const lessCo2 = Math.max(0, totals.co2Kg - hypothetical.co2Kg);
 

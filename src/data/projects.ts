@@ -223,7 +223,7 @@ const projectCatalog: Project[] = [
 ];
 
 // Temporarily unpublished; remove the slug here to make the project public again.
-const hiddenProjectSlugs = new Set(["frangarter-moeser", "widumwiese-kiens"]);
+const hiddenProjectSlugs = new Set(["frangarter-moeser", "widumwiese-kiens", "millander-au-erweiterung"]);
 
 export const projects: Project[] = projectCatalog.filter(
   (project) => !hiddenProjectSlugs.has(project.slug)

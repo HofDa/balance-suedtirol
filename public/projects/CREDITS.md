@@ -53,7 +53,10 @@ all converted to WebP.
 
 | Local asset | Content | Credit |
 | --- | --- | --- |
-| `meine-gemeinde-meine-natur.webp` | Card image: shepherd, herding dog and flock on a steep slope (crop of `-herde-hang`) | not yet clarified |
+| `meine-gemeinde-meine-natur.webp` | Cover image: mountain valley at sunset (supplied project photo) | not yet clarified |
+| `meine-gemeinde-meine-natur-herde-herbst.webp` | Sheep and goats grazing in autumn (supplied project photo) | not yet clarified |
+| `meine-gemeinde-meine-natur-muttner-pflege.webp` | Habitat management at Muttner in November 2026 (supplied project photo) | not yet clarified |
+| `meine-gemeinde-meine-natur-trumbichl-bodentiere.webp` | Discovering soil animals at Trumbichl in May 2026 (supplied project photo) | not yet clarified |
 | `meine-gemeinde-meine-natur-herde-hang.webp` | Shepherd, herding dog and flock on a steep slope | not yet clarified |
 | `meine-gemeinde-meine-natur-ziegen-weg.webp` | Goats on a path between wooden fences | not yet clarified |
 | `meine-gemeinde-meine-natur-herde-winter.webp` | Flock on a track beside stacked logs, winter | not yet clarified |

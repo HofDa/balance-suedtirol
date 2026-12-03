@@ -18,12 +18,16 @@ import { cn } from "@/lib/utils";
  */
 export function Hero({ locale }: { locale: Locale }) {
   const t = getTranslations(locale).hero;
+  const { credit } = heroImage;
 
   return (
-    <section className="hero relative isolate overflow-hidden bg-[var(--color-ink)]" aria-labelledby="hero-title">
+    <section
+      className="hero relative isolate overflow-hidden bg-[var(--hero-ground)] [--hero-photo-height:clamp(14rem,44svh,26rem)]"
+      aria-labelledby="hero-title"
+    >
       <HeroBackdrop />
 
-      <Container className="hero-shell relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-center py-12 max-[359px]:py-6 sm:py-16">
+      <Container className="hero-shell relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-center pb-10 pt-[calc(var(--hero-photo-height)-3rem)] lg:grid lg:justify-normal lg:grid-rows-[1fr_auto] lg:items-center lg:gap-6 lg:pt-12">
         <div className="max-w-[48rem]">
           <Label size="block" tone="moss" className="hero-reveal hero-reveal-eyebrow">
             {t.eyebrow}
@@ -36,7 +40,7 @@ export function Hero({ locale }: { locale: Locale }) {
             {/* Mobil läuft die Akzentzeile im Satz mit: Als eigener Block bricht
                 sie bei 390 px in „Grundlage / unseres Lebens.“ um, und die
                 Überschrift wird vierzeilig. */}
-            {t.title} <span className="text-[var(--color-moss)] sm:block">{t.accent}</span>
+            {t.title} <span className="text-[var(--hero-bloom)] sm:block">{t.accent}</span>
           </h1>
 
           {/* Heller Text auf dunklem Grund: eine Spur mehr Durchschuss und
@@ -50,17 +54,19 @@ export function Hero({ locale }: { locale: Locale }) {
 
         <HeroQuotes locale={locale} />
 
-        <p className="absolute bottom-3 right-5 text-xs font-medium text-white/90 sm:bottom-4 sm:text-sm">
-          {t.photo}: <span className="text-white/80">{heroImage.photographer}</span> ·{" "}
-          <a
-            href={heroImage.sourceUrl}
-            target="_blank"
-            rel="noreferrer"
-            className={`text-white underline decoration-white/40 underline-offset-2 hover:decoration-white ${focusRingOnDark}`}
-          >
-            {heroImage.license}
-          </a>
-        </p>
+        {credit ? (
+          <p className="absolute bottom-3 right-5 text-xs font-medium text-white/90 sm:bottom-4 sm:text-sm">
+            {t.photo}: <span className="text-white/80">{credit.photographer}</span> ·{" "}
+            <a
+              href={credit.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={`text-white underline decoration-white/40 underline-offset-2 hover:decoration-white ${focusRingOnDark}`}
+            >
+              {credit.license}
+            </a>
+          </p>
+        ) : null}
       </Container>
     </section>
   );

@@ -148,7 +148,7 @@ const projectCatalog: Project[] = [
     summary:
       "Die Biotope vor unserer Haustür entdecken und pflegen: Eine Schaf- und Ziegenherde hält Trockenrasen und Magerweiden im Eisacktal offen.",
     description:
-      "Wir bringen die Wichtigkeit dieser Lebensräume allen Kindern und Erwachsenen mittels Aktionen, wo sie selber die Artenvielfalt des Lebensraumes entdecken, näher. Den Erhalt und die Förderung der Biodiversität erreichen wir durch die Zusammenarbeit mit professionellen Hirt:innen, die mit ihren Nutztieren auf traditionelle Weise diese Lebensräume beweiden. Wo notwendig führen wir händisch Pflegemaßnahmen wie das Entfernen von Sträuchern und Bäumen zur Rückgewinnung von artenreicher Kulturlandschaft durch.",
+      "Mit Aktionen, bei denen Kinder und Erwachsene die Artenvielfalt dieser Lebensräume selbst entdecken, zeigen wir, wie wichtig sie sind. Den Erhalt und die Förderung der Biodiversität erreichen wir durch die Zusammenarbeit mit professionellen Hirt:innen, die mit ihren Nutztieren auf traditionelle Weise diese Lebensräume beweiden. Wo notwendig führen wir händisch Pflegemaßnahmen wie das Entfernen von Sträuchern und Bäumen zur Rückgewinnung von artenreicher Kulturlandschaft durch.",
     categoryIds: ["cultural-landscapes", "meadows-dry-grasslands"],
     status: "support-needed",
     municipality: "Klausen, Natz-Schabs",
@@ -162,7 +162,7 @@ const projectCatalog: Project[] = [
       { name: "Gufidaun", municipality: "Klausen" },
       { name: "Kloster Säben", municipality: "Klausen" }
     ],
-    image: "/projects/meine-gemeinde-meine-natur.webp",
+    image: "/projects/meine-gemeinde-meine-natur-herde-herbst.webp",
     gallery: [
       { src: "/projects/meine-gemeinde-meine-natur-herde-herbst.webp", alt: "Ein Hirte beobachtet Schafe und Ziegen am herbstlichen Hang", caption: "Schafe und Ziegen bei der Herbstweide." },
       { src: "/projects/meine-gemeinde-meine-natur-muttner-pflege.webp", alt: "Drei Personen arbeiten mit Werkzeugen an einem bewaldeten Hang", caption: "Pflegearbeiten in Muttner im November 2026." },

@@ -10,7 +10,8 @@ import { useAnimationActive } from "@/hooks/use-animation-active";
 const DWELL_MS = 7000;
 
 /**
- * Die Zitatebene über dem Foto.
+ * Die Zitatebene unten rechts auf dem Foto, unter den Blüten im Falllaub.
+ * Links bleibt die Textspalte frei, und die Blüten bleiben unverdeckt.
  *
  * Ein Zitat steht sichtbar, die anderen sind nicht im Baum — ein Stapel mit
  * Deckkraft 0 hinterließe für Vorlesewerkzeuge drei gleichzeitige Zitate.
@@ -19,9 +20,7 @@ const DWELL_MS = 7000;
  * `prefers-reduced-motion: reduce` bleibt er ganz aus: Ein Text, der sich unter
  * dem Lesen austauscht, ist dort keine Zierde, sondern ein Hindernis.
  *
- * Unter `lg` gibt es die Ebene nicht: Dort stünde sie nicht über dem Foto,
- * sondern unter den Knöpfen im Textfluss und machte den Hero höher als seine
- * Überschrift. Die Zitate bleiben dem Desktop vorbehalten.
+ * Die Zitate bleiben dem Desktop vorbehalten.
  */
 const ROTATE_QUERY = "(min-width: 1024px)";
 export function HeroQuotes({ locale }: { locale: Locale }) {
@@ -54,9 +53,9 @@ export function HeroQuotes({ locale }: { locale: Locale }) {
       onBlur={(event) => {
         if (!containerRef.current?.contains(event.relatedTarget as Node | null)) setPaused(false);
       }}
-      className="hero-reveal hero-reveal-quote hidden w-full max-w-[26rem] lg:absolute lg:bottom-16 lg:right-0 lg:block"
+      className="hero-reveal hero-reveal-quote hidden w-full max-w-[21rem] lg:block lg:justify-self-end"
     >
-      <figure className="relative overflow-hidden rounded-[var(--radius-lg)] border border-white/15 bg-[rgba(18,44,35,0.42)] p-4 shadow-[var(--shadow-on-photo)] backdrop-blur-md sm:p-6">
+      <figure className="relative overflow-hidden rounded-[var(--radius-lg)] border border-white/15 bg-[rgba(18,44,35,0.55)] p-4 shadow-[var(--shadow-on-photo)] backdrop-blur-md sm:p-5">
         {/* Das Anführungszeichen ist Textur, keine Information. */}
         <span
           aria-hidden
@@ -66,17 +65,17 @@ export function HeroQuotes({ locale }: { locale: Locale }) {
         </span>
 
         <blockquote key={quote.id} className="hero-quote-body relative">
-          <p className="font-display text-balance text-[15px] leading-[1.45] text-white sm:text-[length:var(--text-body-lg)]">
+          <p className="font-display text-balance text-[15px] leading-[1.45] text-white sm:text-base">
             {quote.text[locale]}
           </p>
-          <figcaption className="mt-3 text-xs leading-5 lg:mt-4">
-            <span className="font-bold text-[var(--color-moss)]">{quote.author}</span>
+          <figcaption className="mt-2.5 text-xs leading-5">
+            <span className="font-bold text-[var(--hero-bloom)]">{quote.author}</span>
             <span className="text-white/70"> · {quote.role[locale]}</span>
           </figcaption>
         </blockquote>
 
         {/* Wahlleiste nur dort, wo der Wechsel läuft; die Mockup-Marke bleibt überall. */}
-        <div className={`mt-4 flex items-center justify-between gap-4 lg:mt-5 ${heroQuotesAreMockup ? "" : "hidden lg:flex"}`}>
+        <div className={`mt-3 flex items-center justify-between gap-4 ${heroQuotesAreMockup ? "" : "hidden lg:flex"}`}>
           <div className="hidden items-center gap-2 lg:flex">
             {heroQuotes.map((item, position) => (
               <button

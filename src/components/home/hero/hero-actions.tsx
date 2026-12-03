@@ -24,7 +24,7 @@ export function HeroActions({ locale }: { locale: Locale }) {
       </Link>
       <a
         href="#vielfalt"
-        className={`group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-[var(--color-moss)] ${focusRingOnDark}`}
+        className={`group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-[var(--hero-bloom)] ${focusRingOnDark}`}
       >
         {t.next}
         <ArrowDown className="size-4 transition-transform duration-200 group-hover:translate-y-0.5 group-focus-visible:translate-y-0.5" aria-hidden />

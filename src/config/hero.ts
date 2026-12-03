@@ -2,34 +2,19 @@ import type { Localized } from "../lib/i18n";
 
 export type HeroImage = {
   src: string;
-  alt: string;
-  /** Tiny inline preview so der Hero nicht weiß aufblitzt, bevor das Foto geladen ist. */
+  /** Kleine Vorschau für die Ladezeit. */
   blurDataURL: string;
-  photographer: string;
-  location: string;
-  license: string;
-  /** Quelle des Bildes, wird im Credit verlinkt. */
-  sourceUrl: string;
-  /** true, solange ein Stockfoto statt eines Fotografinnen- oder Fotografenbildes liegt. */
-  isPlaceholder: boolean;
+  credit?: {
+    photographer: string;
+    license: string;
+    sourceUrl: string;
+  };
 };
 
-/**
- * Platzhalter bis die Bilder der Fotografen vorliegen.
- * Zum Austauschen: neue Datei nach `public/assets/hero/` legen, hier `src`, `alt`,
- * `photographer`, `location`, `license`, `sourceUrl` ersetzen und `isPlaceholder` auf
- * false setzen. Datei und `blurDataURL` erzeugt `scripts/build-hero-image.py`.
- */
 export const heroImage: HeroImage = {
-  src: "/assets/hero/seiser-alm-placeholder.webp",
-  alt: "Weite Almwiese auf der Seiser Alm mit einzelnem Herbstbaum, Heustadel und den Gipfeln von Langkofel und Plattkofel im Hintergrund",
+  src: "/assets/hero/waldblueten.webp",
   blurDataURL:
-    "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAACwBACdASoUAAsAPrVInkmnJCKhMAgA4BaJagCdMoRwHuAt/8BrIX3hZQeUif8oAP2dcpOvOu1jby/RsPHKeqX8xXkIjMtRZTOXL4JatzfCPLdxhZcNegiaoj8Yu7jiT0qpJjatIEy3RIFWbaTqfQlyv6lG5cpSaJoKj1QcTsyA9nZk4BLWlsStuQAAAA==",
-  photographer: "mendhak",
-  location: "Seiser Alm, Südtirol",
-  license: "CC BY-SA 2.0",
-  sourceUrl: "https://commons.wikimedia.org/wiki/File:Alpe_Di_Siusi_open_meadow_area.jpg",
-  isPlaceholder: true
+    "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAAAwBACdASoUAAsAPrVInkmnJCKhMAgA4BaJYwCdAYukqt8tZHTVbL47z8AA/qNTgaMMuBVJ+fWRwc/N1fwtt+j1nc8yxNod92rgwLosj87XrASp/UedpxOkkD8TDTZgyrWqdNBjdlNQPuheAoaKvO+7Sm3LXL7erPaCWbaHoP0Bca7yM0eVjcdeQHL1R6CAbWP/AAAA"
 };
 
 export type HeroQuoteMock = {

@@ -8,25 +8,27 @@ import { withBasePath } from "@/lib/public-path";
  */
 export function HeroBackdrop() {
   return (
-    <div className="absolute inset-0 -z-20 overflow-hidden" aria-hidden="true">
-      <div className="relative -top-[10%] h-[120%] w-full">
+    <div className="absolute inset-x-0 top-0 -z-20 h-[var(--hero-photo-height)] overflow-hidden lg:h-full" aria-hidden="true">
+      <div className="absolute inset-0 lg:left-[26%]">
         <Image
           src={withBasePath(heroImage.src)}
           alt=""
           fill
           priority
-          sizes="100vw"
+          // Das Bild füllt seinen Rahmen per „cover“ und ist dabei oft breiter als
+          // der Rahmen selbst – auf dem Handy rund 1,7-mal so breit wie der
+          // Bildschirm. Mit „74vw“ bzw. „100vw“ lud der Browser eine zu kleine
+          // Fassung und skalierte sie unscharf hoch.
+          sizes="(min-width: 640px) 100vw, 170vw"
           placeholder="blur"
           blurDataURL={heroImage.blurDataURL}
-          className="hero-image object-cover object-[62%_center] sm:object-[58%_center]"
+          className="hero-image object-cover object-[46%_42%] lg:object-[8%_center]"
         />
       </div>
 
-      {/* Grundverlauf: unten kräftig für die Textspalte, oben rechts bleibt das Foto frei. */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(18,44,35,0.96)_0%,rgba(18,44,35,0.7)_47%,rgba(18,44,35,0.2)_78%,rgba(18,44,35,0.36)_100%)] sm:bg-[linear-gradient(100deg,rgba(18,44,35,0.94)_0%,rgba(18,44,35,0.72)_44%,rgba(18,44,35,0.2)_72%,rgba(18,44,35,0.08)_100%)]" />
-
-      {/* Nur mobil: Zusaetzlicher Verlauf */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(18,44,35,0.56)_0%,rgba(18,44,35,0.52)_38%,rgba(18,44,35,0.24)_56%,transparent_70%)] sm:hidden" />
+      {/* Der Verlauf läuft vom Dunkelgrün der Marke weich ins Foto aus und
+          endet vor den Blüten. */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_45%,var(--hero-ground)_100%)] lg:bg-[linear-gradient(to_right,var(--hero-ground)_28%,rgba(24,50,41,0.88)_40%,rgba(24,50,41,0.5)_52%,rgba(24,50,41,0)_68%)]" />
     </div>
   );
 }

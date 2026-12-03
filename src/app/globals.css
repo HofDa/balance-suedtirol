@@ -140,22 +140,32 @@ button {
 
 /* Flache Notebook-Displays: Zitat und Abstände schrumpfen, damit Überschrift und
    Buttons ohne Scrollen sichtbar bleiben. */
-@media (min-width: 640px) and (max-height: 860px) {
+@media (min-width: 1024px) and (max-height: 860px) {
   .hero-shell {
     gap: 1.5rem;
     padding-top: 2rem;
-    padding-bottom: 2rem;
+    /* Die Zitatkarte rückt näher an die Unterkante, damit sie unter den Blüten bleibt. */
+    padding-bottom: 1.25rem;
   }
 
+  /* Auf flachen Displays bleibt die Zitatkarte schmaler. */
+  .hero-shell .hero-reveal-quote {
+    max-width: 19rem;
+  }
+}
+
+/* Farben des Hero-Fotos (Leberblümchen im Falllaub). Nur im Hero gültig:
+   Dunkelgrün der Marke als Grund, das Lila der Blüten als Akzent. */
+.hero {
+  --hero-ground: var(--color-ink);
+  --hero-bloom: #c9c1f5;
 }
 
 .hero-image {
-  transform-origin: 58% 55%;
-  /* Holt die Brillanz zurück, die der Verlauf über der Wiese kostet. */
-  filter: saturate(1.08) contrast(1.04);
-  /* Überdeckung für die Parallaxe: Das Bild ist größer als sein Rahmen, damit beim
-     Verschieben keine Kante frei wird. Gilt auch ohne Animation. */
-  transform: scale(1.14);
+  transform-origin: 50% 50%;
+  /* Lässt die Fotokante auch während der Zoomanimation außerhalb des Rahmens.
+     Knapp gehalten, damit die Blüten scharf und vollständig im Bild bleiben. */
+  transform: scale(1.04);
 }
 
 /* Die Ankunft bewegt nur, sie blendet nicht.
@@ -370,11 +380,11 @@ button {
  * Intersection Observer jedes Element genau einmal. */
 @keyframes home-hero-depth {
   from {
-    transform: translate3d(0, -0.3%, 0) scale(1.148);
+    transform: translate3d(0, -0.3%, 0) scale(1.05);
   }
 
   to {
-    transform: translate3d(0, 0, 0) scale(1.14);
+    transform: translate3d(0, 0, 0) scale(1.04);
   }
 }
 

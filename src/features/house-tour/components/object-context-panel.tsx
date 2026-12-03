@@ -8,6 +8,8 @@ import type { Locale } from "@/config/site";
 import { focusRingTool } from "@/components/ui/focus";
 import { Label } from "@/components/ui/label";
 import { POINTS } from "../model/game";
+import { hasValues, optionValues } from "../model/calculator";
+import { everydayLine } from "../model/everyday";
 import { useTourI18n } from "../i18n/context";
 import { EverydayFeedback } from "./metric-readout";
 import { AmountStep, KindStep, answerSummary, iconFor, stepsFor, type Step } from "./answer-input";
@@ -144,7 +146,7 @@ export function ObjectContextPanel({
 }) {
   const reduceMotion = useReducedMotion();
   const { t } = useTourI18n();
-  const [cardOpen, setCardOpen] = useState(false);
+  const [cardQuestionId, setCardQuestionId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Ein Gegenstand in Schritten, einer pro Bildschirm: Art, Menge, Ergebnis.
@@ -224,10 +226,38 @@ export function ObjectContextPanel({
     return () => observer.disconnect();
   }, [answering, onNeedHeight]);
 
-  const openCard = () => {
-    setCardOpen(true);
-    onReadCard(question.id);
-  };
+  const openCardFor = useCallback((id: string) => {
+    setCardQuestionId(id);
+    onReadCard(id);
+  }, [onReadCard]);
+  const openCard = () => openCardFor(question.id);
+
+  // Auch am Raumabschluss trägt die Enter-Taste weiter zum nächsten Raum oder
+  // zur Bilanz, solange kein Knopf fokussiert und keine Karte offen ist.
+  useEffect(() => {
+    if (!showingComplete || cardQuestionId) return;
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.key !== "Enter") return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (target?.isContentEditable || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON" || tag === "A") {
+        return;
+      }
+      event.preventDefault();
+      if (allComplete) onResults();
+      else onNextRoom();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [showingComplete, cardQuestionId, allComplete, onResults, onNextRoom]);
+
+  const cardQuestion = cardQuestionId ? room.questions.find((item) => item.id === cardQuestionId) ?? question : question;
+  const cardOption = cardQuestion.options.find((item) => item.id === answers[cardQuestion.id]);
+  const cardValues = cardOption ? optionValues(cardQuestion.id, cardOption.id, answers, adjustments) : null;
+  const liveAmountHeadline =
+    step === "amount" && selectedOption && selectedValues && hasValues(selectedValues)
+      ? everydayLine(question.id, selectedValues, null, selectedOption.impact, locale).headline
+      : null;
 
   const back = (questionIndex > 0 || stepIndex > 0) && (
     <button
@@ -275,6 +305,8 @@ export function ObjectContextPanel({
               nextRoom={nextRoom}
               allComplete={allComplete}
               reduceMotion={reduceMotion}
+              onSelectObject={onGoTo}
+              onOpenCard={openCardFor}
               onResults={onResults}
               onNextRoom={onNextRoom}
               onHouse={onHouse}
@@ -370,6 +402,14 @@ export function ObjectContextPanel({
                     onAdjust={onAdjust}
                     onClearAdjust={onClearAdjust}
                   />
+                  {liveAmountHeadline && (
+                    <p
+                      aria-live="polite"
+                      className="mt-3 rounded-[var(--radius-md)] bg-[var(--color-sage)]/45 px-3 py-2 text-xs font-semibold text-[var(--color-forest)]"
+                    >
+                      {liveAmountHeadline}
+                    </p>
+                  )}
                 </>
               )}
 
@@ -432,8 +472,8 @@ export function ObjectContextPanel({
         </div>
       </div>
 
-      <KnowledgeSheet open={cardOpen} onClose={() => setCardOpen(false)} title={question.sceneLabel} imageId={question.id}>
-        <KnowledgeCardContent question={question} option={selectedOption} values={selectedValues} locale={locale} />
+      <KnowledgeSheet open={Boolean(cardQuestionId)} onClose={() => setCardQuestionId(null)} title={cardQuestion.sceneLabel} imageId={cardQuestion.id}>
+        <KnowledgeCardContent question={cardQuestion} option={cardOption} values={cardValues} locale={locale} />
       </KnowledgeSheet>
     </section>
   );

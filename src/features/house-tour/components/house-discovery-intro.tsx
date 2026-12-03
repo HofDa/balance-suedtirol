@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, BookOpen, ChevronRight } from "lucide-react";
+import { BarChart3, BookOpen, Check, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { focusRingTool } from "@/components/ui/focus";
 import { Progress } from "@/components/ui/progress";
@@ -59,6 +59,43 @@ export function HouseDiscoveryIntro({
               <Progress value={(progress.found / progress.total) * 100} label={intro.foundAria(progress.found, progress.total)} />
             </div>
           </div>
+
+          <ul className="mt-4 grid grid-cols-2 gap-1.5" aria-label={intro.roomsListAria}>
+            {rooms.map((room) => {
+              const roomProgress = getRoomProgress(room, answers, skippedQuestions);
+              const isNext = resumeRoom?.id === room.id;
+              return (
+                <li key={room.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectRoom(room.id)}
+                    aria-label={t.house.visitAria(room.title, roomProgress.handled, roomProgress.total)}
+                    className={cn(
+                      "flex min-h-11 w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 text-left text-xs font-semibold transition-colors",
+                      roomProgress.isComplete
+                        ? "border-[var(--color-forest)]/25 bg-[var(--color-sage)]/45 text-[var(--color-forest)] hover:bg-[var(--color-sage)]/70"
+                        : isNext
+                          ? "border-[var(--color-forest)] bg-white text-[var(--color-ink)] hover:bg-[var(--color-paper)]"
+                          : "border-[var(--color-line)] bg-white text-[var(--color-ink)] hover:border-[var(--color-forest)]/45 hover:bg-[var(--color-paper)]",
+                      focusRingTool
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      {roomProgress.isComplete ? (
+                        <Check className="size-3.5 shrink-0 text-[var(--color-forest)]" aria-hidden />
+                      ) : roomProgress.isStarted ? (
+                        <span className="size-1.5 shrink-0 rounded-full bg-[var(--color-forest)]" aria-hidden />
+                      ) : null}
+                      <span className="truncate">{room.shortTitle}</span>
+                    </span>
+                    <span className="shrink-0 tabular-nums text-[var(--color-muted)]">
+                      {roomProgress.handled}/{roomProgress.total}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
 
           <div className="mt-5 flex flex-wrap gap-2">
             {resumeRoom ? (

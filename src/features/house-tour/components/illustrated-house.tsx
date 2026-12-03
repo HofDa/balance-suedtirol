@@ -19,12 +19,37 @@ import { objectImage } from "./game/knowledge-card";
 
 const skyMask = `url(${withBasePath("/images/house-tour/full-house/sky-mask.png")})`;
 
+function Butterfly({ delay = 0, duration = 34, tint = "#f6f4ea" }: { delay?: number; duration?: number; tint?: string }) {
+  return (
+    <span className={styles.butterflyPath} style={{ animationDelay: `${delay}s`, animationDuration: `${duration}s` }}>
+      <span className={styles.butterflyBob}>
+        <svg viewBox="0 0 20 16" className={styles.butterfly}>
+          <g className={styles.wingLeft}>
+            <path d="M10 8 C 7 1, 1 0, 1.5 5 C 2 8, 6 9, 10 8 Z" fill={tint} />
+            <path d="M10 8 C 6 9, 2.5 13, 5 15 C 7.5 16, 9.5 12, 10 8 Z" fill="#ecead9" />
+            <path d="M4.2 1.4 C 2.5 1.3, 1.3 2.6, 1.6 4.4 C 3 3.4, 4 2.6, 4.2 1.4 Z" fill="#3b3f3a" />
+            <circle cx="5.6" cy="5.2" r="0.8" fill="#3b3f3a" />
+          </g>
+          <g className={styles.wingRight}>
+            <path d="M10 8 C 13 1, 19 0, 18.5 5 C 18 8, 14 9, 10 8 Z" fill={tint} />
+            <path d="M10 8 C 14 9, 17.5 13, 15 15 C 12.5 16, 10.5 12, 10 8 Z" fill="#ecead9" />
+            <path d="M15.8 1.4 C 17.5 1.3, 18.7 2.6, 18.4 4.4 C 17 3.4, 16 2.6, 15.8 1.4 Z" fill="#3b3f3a" />
+            <circle cx="14.4" cy="5.2" r="0.8" fill="#3b3f3a" />
+          </g>
+          <rect x="9.4" y="4.5" width="1.2" height="8" rx="0.6" fill="#2f332e" />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
 /**
  * Leben im Bild, bewusst leise: Dunst zieht hinter Dach, Bäumen und Bergen
- * durch den Himmel (maskiert auf den offenen Himmel des Gemäldes), und ein
- * Kohlweißling flattert über die Blumenwiese. Rein dekorativ, ohne Klicks.
+ * durch den Himmel (maskiert auf den offenen Himmel des Gemäldes), und
+ * Schmetterlinge flattern über die Blumenwiese — mehr, wenn der Garten
+ * Lebensraum bietet. Rein dekorativ, ohne Klicks.
  */
-function AmbientLife() {
+function AmbientLife({ gardenVitality }: { gardenVitality: number }) {
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0">
       <span className={styles.sky} style={{ maskImage: skyMask, WebkitMaskImage: skyMask }}>
@@ -32,25 +57,9 @@ function AmbientLife() {
         <span className={cn(styles.cloudTrack, styles.cloudMid)} style={{ top: "11%" }}><span className={styles.cloud} style={{ width: "18%" }} /></span>
         <span className={cn(styles.cloudTrack, styles.cloudFast)} style={{ top: "19%" }}><span className={styles.cloud} style={{ width: "22%" }} /></span>
       </span>
-      <span className={styles.butterflyPath}>
-        <span className={styles.butterflyBob}>
-          <svg viewBox="0 0 20 16" className={styles.butterfly}>
-            <g className={styles.wingLeft}>
-              <path d="M10 8 C 7 1, 1 0, 1.5 5 C 2 8, 6 9, 10 8 Z" fill="#f6f4ea" />
-              <path d="M10 8 C 6 9, 2.5 13, 5 15 C 7.5 16, 9.5 12, 10 8 Z" fill="#ecead9" />
-              <path d="M4.2 1.4 C 2.5 1.3, 1.3 2.6, 1.6 4.4 C 3 3.4, 4 2.6, 4.2 1.4 Z" fill="#3b3f3a" />
-              <circle cx="5.6" cy="5.2" r="0.8" fill="#3b3f3a" />
-            </g>
-            <g className={styles.wingRight}>
-              <path d="M10 8 C 13 1, 19 0, 18.5 5 C 18 8, 14 9, 10 8 Z" fill="#f6f4ea" />
-              <path d="M10 8 C 14 9, 17.5 13, 15 15 C 12.5 16, 10.5 12, 10 8 Z" fill="#ecead9" />
-              <path d="M15.8 1.4 C 17.5 1.3, 18.7 2.6, 18.4 4.4 C 17 3.4, 16 2.6, 15.8 1.4 Z" fill="#3b3f3a" />
-              <circle cx="14.4" cy="5.2" r="0.8" fill="#3b3f3a" />
-            </g>
-            <rect x="9.4" y="4.5" width="1.2" height="8" rx="0.6" fill="#2f332e" />
-          </svg>
-        </span>
-      </span>
+      <Butterfly />
+      {gardenVitality >= 1 && <Butterfly delay={-13} duration={29} tint="#f7e7a8" />}
+      {gardenVitality >= 2 && <Butterfly delay={-24} duration={38} tint="#f2d59c" />}
     </span>
   );
 }
@@ -71,6 +80,11 @@ export function IllustratedHouse({ answers, skippedQuestions, onRoom, celebrated
   }, [freshlyComplete, celebratedRooms]);
   // Solange noch nichts beantwortet ist, laden die Schilder zum Antippen ein.
   const untouched = progressByRoom.every(({ progress }) => progress.handled === 0);
+  const nextOpenRoomId = !untouched ? progressByRoom.find(({ progress }) => !progress.isComplete)?.room.id : undefined;
+  const gardenVitality =
+    Number(answers["garden-ground"] === "natural-bed") +
+    Number(answers["garden-plants"] === "native") +
+    Number(answers["garden-structures"] === "diverse");
   const [size] = layout.size;
 
   return (
@@ -93,16 +107,26 @@ export function IllustratedHouse({ answers, skippedQuestions, onRoom, celebrated
               style={{ left: `${left / size * 100}%`, top: `${top / size * 100}%`, width: `${width / size * 100}%`, height: `${height / size * 100}%` }} />
           );
         })}
-        <AmbientLife />
+        <AmbientLife gardenVitality={gardenVitality} />
         <motion.nav aria-label={t.house.roomsNav} className="pointer-events-none absolute inset-0" variants={overviewLabelVariants}>
           {progressByRoom.map(({ room, progress }, index) => {
             const position = roomEntrances[room.id];
             if (!position) return null;
+            const isNext = room.id === nextOpenRoomId;
             return (
               <button key={room.id} type="button" onClick={() => onRoom(room.id)}
                 style={{ left: `${position[0]}%`, top: `${position[1]}%`, animationDelay: `${index * 0.35}s` }}
                 aria-label={t.house.visitAria(room.title, progress.handled, progress.total)}
-                className={cn("pointer-events-auto absolute flex min-h-11 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-xl border border-white/90 bg-white/95 px-2 py-1.5 text-[10px] font-semibold text-[var(--color-forest)] shadow-md transition-colors hover:bg-[var(--color-sage)] sm:px-3 sm:text-xs", untouched && styles.invite, focusRingTool)}>
+                className={cn(
+                  "pointer-events-auto absolute flex min-h-11 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-xl border px-2 py-1.5 text-[10px] font-semibold shadow-md transition-colors sm:px-3 sm:text-xs",
+                  progress.isComplete
+                    ? "border-[var(--color-forest)]/35 bg-[var(--color-sage)]/95 text-[var(--color-forest)] hover:bg-[var(--color-sage)]"
+                    : isNext
+                      ? "border-[var(--color-forest)] bg-white text-[var(--color-forest)] ring-2 ring-[var(--color-forest)]/30 hover:bg-[var(--color-sage)]"
+                      : "border-white/90 bg-white/95 text-[var(--color-forest)] hover:bg-[var(--color-sage)]",
+                  (untouched || isNext) && styles.invite,
+                  focusRingTool
+                )}>
                 <span className="flex items-center gap-1">{progress.isComplete && <Check className="size-3" aria-hidden />}{room.shortTitle}</span>
                 <span className="text-[9px] font-normal tabular-nums sm:text-[10px]">{t.house.explored(progress.handled, progress.total)}</span>
               </button>

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { projectImageVariant } from "@/lib/image-variants";
 import Link from "@/components/ui/site-link";
-import { ArrowRight, Bookmark, BookmarkCheck, BookOpen, ChevronRight, Home, Plus } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, ChevronDown, ChevronRight, Copy, Home, Plus, Printer, RotateCcw } from "lucide-react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { focusRingTool } from "@/components/ui/focus";
@@ -14,7 +14,7 @@ import { getProjects } from "@/data/projects";
 import { withBasePath } from "@/lib/public-path";
 import { baseScores, scoreDimensions } from "../model/scoring";
 import { formatMetric, metrics, referenceFor } from "../model/calculator";
-import { MAX_GOALS, co2Contributions, levers as findLevers, toUnit, whatIfTotals, type Discovery, type Lever, type LeverTheme } from "../model/game";
+import { MAX_GOALS, co2Contributions, contributions, levers as findLevers, toUnit, whatIfScores, whatIfTotals, type Discovery, type Lever, type LeverTheme } from "../model/game";
 import { BATHTUB_LITERS, co2Amount, formatters, round2, yearInPictures } from "../model/everyday";
 import { everydayUnits, type EverydayUnit } from "../config/game-copy";
 import { useTourI18n } from "../i18n/context";
@@ -231,11 +231,16 @@ function LeverCard({
   const reduce = useReducedMotion();
   const { t, locale, question } = useTourI18n();
   const unit = leverUnit(lever.questionId);
+  const isBioOnly = lever.theme === "biodiversity" && lever.saving.waterL < 150 && lever.saving.co2Kg < 1;
   const less = formatUnit(unit, toUnit(unit, lever.saving), t, locale);
   // Wie groß das Stück am eigenen Jahr ist, in derselben Größe wie die Ersparnis.
   const water = unit === "bathtubs";
   const whole = water ? totals.waterL : totals.co2Kg;
-  const share = whole > 0 ? (water ? lever.saving.waterL : lever.saving.co2Kg) / whole : 0;
+  const share = isBioOnly
+    ? Math.min(1, lever.biodiversityGain / 15)
+    : whole > 0
+      ? (water ? lever.saving.waterL : lever.saving.co2Kg) / whole
+      : 0;
   const percent = share < 0.01 ? "<1" : String(Math.round(share * 100));
   // Texte aus der gewählten Sprache; der Hebel selbst rechnet mit den Originaldaten.
   const text = question(lever.questionId);
@@ -265,17 +270,37 @@ function LeverCard({
         <p className="mt-0.5 text-sm font-semibold leading-5">{label(lever.best.id)}</p>
         <p className="mt-0.5 text-xs leading-5 text-[var(--color-muted)]">
           {t.results.instead(label(lever.current.id))} ·{" "}
-          <span className="font-semibold tabular-nums text-[var(--color-forest)]">
-            −{less.value} {less.unit}
-          </span>{" "}
-          {t.results.perYearShort}
+          {isBioOnly ? (
+            <span className="font-semibold tabular-nums text-[var(--color-forest)]">
+              {t.results.bioPoints(lever.biodiversityGain)}
+            </span>
+          ) : (
+            <>
+              <span className="font-semibold tabular-nums text-[var(--color-forest)]">
+                −{less.value} {less.unit}
+              </span>{" "}
+              {t.results.perYearShort}
+              {lever.theme === "biodiversity" && lever.biodiversityGain > 0 && (
+                <>
+                  {" · "}
+                  <span className="font-semibold tabular-nums text-[var(--color-forest)]">
+                    {t.results.bioPoints(lever.biodiversityGain)}
+                  </span>
+                </>
+              )}
+            </>
+          )}
         </p>
         <div className="mt-1.5 flex items-center gap-2">
           <span className="relative h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-[var(--color-ink)]/10" aria-hidden>
             <span className="absolute inset-y-0 left-0 rounded-full bg-[var(--color-forest)]" style={{ width: `${Math.max(4, share * 100)}%` }} />
           </span>
           <span className="text-[11px] font-semibold leading-4 text-[var(--color-ink)]">
-            {water ? t.results.leverShareWater(percent) : t.results.leverShareCo2(percent)}
+            {isBioOnly
+              ? t.results.leverShareBio(lever.biodiversityGain)
+              : water
+                ? t.results.leverShareWater(percent)
+                : t.results.leverShareCo2(percent)}
           </span>
         </div>
       </div>
@@ -337,7 +362,9 @@ export function TourResults({
   locale,
   onContinue,
   onOpenRoom,
+  onOpenObject,
   onSetWhatIf,
+  onClearWhatIf,
   onToggleGoal,
   onOpenFolder
 }: {
@@ -354,7 +381,9 @@ export function TourResults({
   locale: Locale;
   onContinue: () => void;
   onOpenRoom: (id: RoomId) => void;
+  onOpenObject?: (id: RoomId, questionIndex: number) => void;
   onSetWhatIf: (questionId: string, optionId: string | null) => void;
+  onClearWhatIf?: () => void;
   onToggleGoal: (questionId: string) => void;
   onOpenFolder: () => void;
 }) {
@@ -371,26 +400,35 @@ export function TourResults({
   const lowest = sorted.at(-1) ?? scoreDimensions[0];
 
   const allLevers = useMemo(() => findLevers(answers, adjustments, totals), [answers, adjustments, totals]);
-  const levers = allLevers.slice(0, VISIBLE_LEVERS);
+  const [showAllLevers, setShowAllLevers] = useState(false);
+  const visibleLimit = showAllLevers ? allLevers.length : VISIBLE_LEVERS;
+  const levers = allLevers.slice(0, visibleLimit);
   // Nur die angezeigten Hebel rechnen mit, jeweils mit der Antwort, die ihre
-  // Karte nennt. Ein früher eingeschalteter Hebel, der aus den fünf größten
+  // Karte nennt. Ein früher eingeschalteter Hebel, der aus der Auswahl
   // gefallen ist, ließe sich sonst nicht mehr abschalten und zählte still mit.
   const activeLevers = levers.filter((lever) => whatIf[lever.questionId]);
-  const hypothetical = useMemo(
-    () => whatIfTotals(
-      answers,
-      adjustments,
-      Object.fromEntries(
-        allLevers.slice(0, VISIBLE_LEVERS)
-          .filter((lever) => whatIf[lever.questionId])
-          .map((lever) => [lever.questionId, lever.best.id])
-      )
+  const activeWhatIfMap = useMemo(
+    () => Object.fromEntries(
+      allLevers.slice(0, visibleLimit)
+        .filter((lever) => whatIf[lever.questionId])
+        .map((lever) => [lever.questionId, lever.best.id])
     ),
-    [answers, adjustments, whatIf, allLevers]
+    [allLevers, visibleLimit, whatIf]
+  );
+  const hypothetical = useMemo(
+    () => whatIfTotals(answers, adjustments, activeWhatIfMap),
+    [answers, adjustments, activeWhatIfMap]
+  );
+  const hypotheticalScores = useMemo(
+    () => whatIfScores(answers, adjustments, activeWhatIfMap),
+    [answers, adjustments, activeWhatIfMap]
   );
   const activeCount = activeLevers.length;
   const lessWater = Math.max(0, totals.waterL - hypothetical.waterL);
   const lessCo2 = Math.max(0, totals.co2Kg - hypothetical.co2Kg);
+  const moreBio = Math.max(0, hypotheticalScores.biodiversity - scores.biodiversity);
+  const gardenAnswered = answeredRooms.includes("garden") || Boolean(answers["garden-ground"] || answers["garden-plants"] || answers["garden-structures"]);
+  const bioStatus = scores.biodiversity >= 60 ? r.bioStatusHigh : scores.biodiversity >= 45 ? r.bioStatusMid : r.bioStatusLow;
 
   const projects = useMemo(() => getProjects(locale), [locale]);
   const goalLevers = goals
@@ -409,6 +447,57 @@ export function TourResults({
   };
   const year = yearInPictures(totals, locale);
   const top = co2Contributions(answers, adjustments).slice(0, 5);
+  const topWater = useMemo(() => contributions(answers, adjustments, "waterL").slice(0, 5), [answers, adjustments]);
+  const [topTab, setTopTab] = useState<"co2" | "water">("co2");
+  const hasCo2Top = top.length > 1;
+  const hasWaterTop = topWater.length > 1;
+  const activeTopTab = topTab === "water" && hasWaterTop ? "water" : hasCo2Top ? "co2" : hasWaterTop ? "water" : null;
+  const waterText = (liters: number) => `${de.format(round2(liters / BATHTUB_LITERS))} ${t.units.bathtubs(round2(liters / BATHTUB_LITERS))}`;
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<number | null>(null);
+  useEffect(() => () => { if (copyTimer.current !== null) window.clearTimeout(copyTimer.current); }, []);
+
+  const locationByQuestion = useMemo(() => {
+    const map = new Map<string, { roomId: RoomId; index: number }>();
+    for (const room of rooms) {
+      room.questions.forEach((item, index) => map.set(item.id, { roomId: room.id, index }));
+    }
+    return map;
+  }, [rooms]);
+
+  const copySummary = async () => {
+    const lines: string[] = [`b*alance — ${r.yearTitle}`];
+    lines.push(`${r.yearBiodiversity}: ${scores.biodiversity}/100 (${bioStatus})`);
+    if (year.water) lines.push(`${r.yearWater}: ${year.water} (${r.waterExact(de.format(round2(totals.waterL)))})`);
+    if (year.co2) lines.push(`${r.yearCo2}: ${year.co2}${year.car ? ` (${r.co2Compare(year.car)})` : ""}`);
+    if (goalLevers.length > 0) {
+      lines.push("", `${r.planGoalsHeading}:`);
+      for (const lever of goalLevers) {
+        const text = i18n.question(lever.questionId);
+        const bestLabel = text?.options.find((option) => option.id === lever.best.id)?.label ?? lever.best.label;
+        lines.push(`• ${t.topics[lever.questionId] ?? i18nLabel(lever.questionId)}: ${bestLabel}`);
+      }
+    }
+    const themes = goalThemes.length > 0 ? goalThemes : [fallbackTheme];
+    const matchedProjects = [...new Map(
+      themes.flatMap((theme) => projects.filter((project) => project.categoryIds.includes(categoryByDimension[theme])))
+        .map((project) => [project.slug, project])
+    ).values()];
+    if (matchedProjects.length > 0) {
+      lines.push("", `${r.planProjectsHeading}:`);
+      for (const project of matchedProjects) {
+        lines.push(`• ${project.title} (${project.municipality})`);
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopied(true);
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard API unavailable (e.g. non-secure context).
+    }
+  };
 
   return (
     <div className="mx-auto w-full max-w-4xl px-5 py-8 sm:px-8 sm:py-12">
@@ -423,8 +512,46 @@ export function TourResults({
           {r.yearInterim(progress.found, progress.total)}
         </p>
       )}
-      {hasAnswers && (year.water || year.co2) && (
-        <dl className="mt-6 grid gap-3 sm:grid-cols-2">
+      {hasAnswers && (
+        <dl className={cn("mt-6 grid gap-3", year.water && year.co2 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2")}>
+          {/* Biodiversität — der Kern der Plattform — im ersten Blickfeld neben Wasser und CO₂. */}
+          <div className="rounded-[var(--radius-xl)] border border-[var(--color-line)] bg-white p-5">
+            <dt className="text-sm font-semibold text-[var(--color-muted)]">{r.yearBiodiversity}</dt>
+            <dd className="mt-2">
+              <span className="block text-2xl font-semibold leading-tight tracking-[-0.02em] tour:text-3xl">{bioStatus}</span>
+              <span className="mt-1.5 flex items-baseline gap-1.5 text-sm leading-5 text-[var(--color-muted)]">
+                <strong className="font-semibold tabular-nums text-[var(--color-ink)]">{scores.biodiversity}</strong>
+                <span>{r.of100}</span>
+                <span>·</span>
+                <Link
+                  href={`/${locale}/methodik#biodiversity`}
+                  className={cn("text-xs text-[var(--color-forest)] underline underline-offset-2", focusRingTool)}
+                >
+                  {r.bioIndexHint}
+                </Link>
+              </span>
+              <div className="mt-4">
+                <div className="relative h-3 rounded-[4px] bg-[var(--color-ink)]/[0.05]" aria-hidden>
+                  <motion.div
+                    className={cn(
+                      "h-full rounded-[4px]",
+                      scores.biodiversity < baseScores.biodiversity ? "bg-[var(--color-clay)]" : "bg-[var(--color-forest)]"
+                    )}
+                    initial={reduceMotion ? false : { width: 0 }}
+                    animate={{ width: `${Math.max(3, scores.biodiversity)}%` }}
+                    transition={{ duration: reduceMotion ? 0 : 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                  <span
+                    className="absolute inset-y-[-5px] w-[3px] -translate-x-1/2 rounded-full bg-[var(--color-ink)] ring-2 ring-white"
+                    style={{ left: `${baseScores.biodiversity}%` }}
+                  />
+                </div>
+                {!gardenAnswered && (
+                  <span className="mt-2 block text-[11px] leading-4 text-[var(--color-muted)]">{r.bioGardenHint}</span>
+                )}
+              </div>
+            </dd>
+          </div>
           {year.water && (
             <div className="rounded-[var(--radius-xl)] border border-[var(--color-line)] bg-white p-5">
               <dt className="text-sm font-semibold text-[var(--color-muted)]">{r.yearWater}</dt>
@@ -470,23 +597,70 @@ export function TourResults({
         </dl>
       )}
 
-      {top.length > 1 && (
+      {activeTopTab && (
         <section className="mt-8" aria-labelledby="results-top">
-          <h2 id="results-top" className="text-base font-semibold tour:text-lg">{r.topTitle}</h2>
-          <p className="mt-1 max-w-[58ch] text-sm leading-6 text-[var(--color-muted)]">{r.topLead}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="results-top" className="text-base font-semibold tour:text-lg">
+              {activeTopTab === "water" ? r.topWaterTitle : r.topTitle}
+            </h2>
+            {hasCo2Top && hasWaterTop && (
+              <div
+                role="tablist"
+                aria-label={r.topTitle}
+                className="inline-flex rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-0.5 print:hidden"
+              >
+                {(["co2", "water"] as const).map((tab) => {
+                  const selected = activeTopTab === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setTopTab(tab)}
+                      className={cn(
+                        "min-h-8 rounded-[var(--radius-sm)] px-3 text-xs font-semibold transition-colors",
+                        selected
+                          ? "bg-[var(--color-forest)] text-white"
+                          : "text-[var(--color-muted)] hover:text-[var(--color-ink)]",
+                        focusRingTool
+                      )}
+                    >
+                      {tab === "co2" ? r.topTabCo2 : r.topTabWater}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          <p className="mt-1 max-w-[58ch] text-sm leading-6 text-[var(--color-muted)]">
+            {activeTopTab === "water" ? r.topWaterLead : r.topLead}
+          </p>
           {/* Die Balken zeigen den Anteil an der ganzen Summe, nicht am größten
               Posten: ein Drittel soll aussehen wie ein Drittel. */}
-          <ol className="mt-4 grid gap-3.5">
-            {top.map((row, index) => {
+          <ol className="mt-4 grid gap-2">
+            {(activeTopTab === "water"
+              ? topWater.map((row) => ({ questionId: row.questionId, valueText: waterText(row.amount), share: row.share, isWater: true }))
+              : top.map((row) => ({ questionId: row.questionId, valueText: co2Text(row.co2Kg), share: row.share, isWater: false }))
+            ).map((row, index) => {
               const label = t.topics[row.questionId] ?? i18nLabel(row.questionId);
               const percent = Math.round(row.share * 100);
-              return (
-                <li key={row.questionId}>
-                  <span className="sr-only">{r.topRowAria(label, co2Text(row.co2Kg), percent)}</span>
+              const rowAria = row.isWater
+                ? r.topWaterRowAria(label, row.valueText, percent)
+                : r.topRowAria(label, row.valueText, percent);
+              const loc = locationByQuestion.get(row.questionId);
+              const content = (
+                <>
+                  <span className="sr-only">{rowAria}</span>
                   <div className="flex items-baseline justify-between gap-3 text-sm" aria-hidden>
-                    <span className="min-w-0 truncate font-semibold">{label}</span>
+                    <span className="flex min-w-0 items-center gap-1 font-semibold">
+                      <span className="truncate">{label}</span>
+                      {loc && onOpenObject && (
+                        <ChevronRight className="size-3.5 shrink-0 text-[var(--color-muted)] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 print:hidden" />
+                      )}
+                    </span>
                     <span className="shrink-0 tabular-nums text-[var(--color-muted)]">
-                      {co2Text(row.co2Kg)} · {percent} %
+                      {row.valueText} · {percent} %
                     </span>
                   </div>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--color-ink)]/8" aria-hidden>
@@ -498,6 +672,25 @@ export function TourResults({
                       transition={{ duration: reduceMotion ? 0 : 0.6, ease: [0.16, 1, 0.3, 1], delay: reduceMotion ? 0 : 0.1 + index * 0.06 }}
                     />
                   </div>
+                </>
+              );
+              return (
+                <li key={`${activeTopTab}-${row.questionId}`}>
+                  {loc && onOpenObject ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenObject(loc.roomId, loc.index)}
+                      aria-label={`${rowAria} — ${r.topJumpAria(label)}`}
+                      className={cn(
+                        "group -mx-2 block w-[calc(100%+1rem)] rounded-[var(--radius-md)] px-2 py-1.5 text-left transition-colors hover:bg-[var(--color-sage)]/35",
+                        focusRingTool
+                      )}
+                    >
+                      {content}
+                    </button>
+                  ) : (
+                    <div className="py-1.5">{content}</div>
+                  )}
                 </li>
               );
             })}
@@ -535,9 +728,23 @@ export function TourResults({
         )}
       </div>
       {openRooms.length > 1 && (
-        <p className="mt-2 text-xs leading-5 text-[var(--color-muted)]">
-          {r.stillOpen(openRooms.map((room) => room.title).join(", "))}
-        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 print:hidden">
+          <span className="mr-1 text-xs text-[var(--color-muted)]">{r.openRoomsLabel}</span>
+          {openRooms.slice(1).map((room) => (
+            <button
+              key={room.id}
+              type="button"
+              onClick={() => onOpenRoom(room.id)}
+              className={cn(
+                "inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white px-2.5 text-xs font-semibold text-[var(--color-forest)] transition-colors hover:border-[var(--color-forest)]/45 hover:bg-[var(--color-sage)]/35",
+                focusRingTool
+              )}
+            >
+              <Plus className="size-3.5" aria-hidden />
+              {room.title}
+            </button>
+          ))}
+        </div>
       )}
 
       {/* ② Was-wäre-wenn: die eigenen Hebel ausprobieren, ohne Antworten zu ändern. */}
@@ -550,32 +757,67 @@ export function TourResults({
 
           {levers.length > 0 ? (
             <>
-              <div className="sticky top-0 z-10 -mx-5 mt-5 border-y border-[var(--color-line)] bg-[var(--color-paper)]/95 px-5 py-3 backdrop-blur sm:mx-0 sm:rounded-[var(--radius-lg)] sm:border" aria-live="polite">
+              <div className="sticky top-0 z-10 -mx-5 mt-5 flex flex-wrap items-center justify-between gap-2 border-y border-[var(--color-line)] bg-[var(--color-paper)]/95 px-5 py-3 backdrop-blur sm:mx-0 sm:rounded-[var(--radius-lg)] sm:border print:static" aria-live="polite">
                 {activeCount === 0 ? (
                   <p className="text-sm text-[var(--color-muted)]">{r.whatIfHint}</p>
                 ) : (
-                  <p className="text-sm leading-6">
-                    <span className="font-semibold">{r.withLevers(activeCount)}</span>{" "}
-                    {lessWater >= 150 && (
-                      <>
-                        <span className="font-semibold text-[var(--color-forest)]">
-                          −<CountingValue value={lessWater / BATHTUB_LITERS} format={(n) => de.format(n)} /> {r.bathtubs}
-                        </span>{" "}{r.water}{lessCo2 >= 1 ? ` ${r.and} ` : " "}
-                      </>
+                  <>
+                    <p className="min-w-0 flex-1 text-sm leading-6">
+                      <span className="font-semibold">{r.withLevers(activeCount)}</span>{" "}
+                      {lessWater >= 150 && (
+                        <>
+                          <span className="font-semibold text-[var(--color-forest)]">
+                            −<CountingValue value={lessWater / BATHTUB_LITERS} format={(n) => de.format(n)} /> {r.bathtubs}
+                          </span>{" "}{r.water}{lessCo2 >= 1 || moreBio > 0 ? ` ${r.and} ` : " "}
+                        </>
+                      )}
+                      {lessCo2 >= 1 && (
+                        <>
+                          <span className="font-semibold text-[var(--color-forest)]">
+                            −<CountingValue value={lessCo2} format={co2Text} /> CO₂
+                          </span>{" "}
+                          {r.perYear}{" "}
+                        </>
+                      )}
+                      {lessWater >= 150 && lessCo2 < 1 && <>{r.perYear}{" "}</>}
+                      {moreBio > 0 && (
+                        <>
+                          <span className="font-semibold text-[var(--color-forest)]">
+                            +<CountingValue value={moreBio} format={(n) => de.format(Math.round(n))} />
+                          </span>{" "}
+                          {r.biodiversityLabel}{" "}
+                          <span className="tabular-nums">{scores.biodiversity}</span> →{" "}
+                          <span className="font-semibold tabular-nums text-[var(--color-forest)]">
+                            <CountingValue value={hypotheticalScores.biodiversity} format={(n) => de.format(Math.round(n))} />
+                          </span>
+                          <span className="text-[var(--color-muted)]">/{100}</span>
+                          {lessCo2 >= 1 ? " · " : ""}
+                        </>
+                      )}
+                      {(lessCo2 >= 1 || moreBio === 0) && (
+                        <>
+                          {r.climate}{" "}
+                          <span className="tabular-nums">{co2Text(totals.co2Kg)}</span> →{" "}
+                          <span className="font-semibold tabular-nums text-[var(--color-forest)]">
+                            <CountingValue value={hypothetical.co2Kg} format={co2Text} />
+                          </span>
+                        </>
+                      )}
+                    </p>
+                    {onClearWhatIf && (
+                      <button
+                        type="button"
+                        onClick={onClearWhatIf}
+                        className={cn(
+                          "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white px-2.5 text-xs font-semibold text-[var(--color-muted)] transition-colors hover:border-[var(--color-forest)]/45 hover:text-[var(--color-ink)] print:hidden",
+                          focusRingTool
+                        )}
+                      >
+                        <RotateCcw className="size-3.5" aria-hidden />
+                        {r.whatIfReset}
+                      </button>
                     )}
-                    {lessCo2 >= 1 && (
-                      <>
-                        <span className="font-semibold text-[var(--color-forest)]">
-                          −<CountingValue value={lessCo2} format={co2Text} /> CO₂
-                        </span>{" "}
-                      </>
-                    )}
-                    {r.perYear} {r.climate}{" "}
-                    <span className="tabular-nums">{co2Text(totals.co2Kg)}</span> →{" "}
-                    <span className="font-semibold tabular-nums text-[var(--color-forest)]">
-                      <CountingValue value={hypothetical.co2Kg} format={co2Text} />
-                    </span>
-                  </p>
+                  </>
                 )}
               </div>
 
@@ -594,6 +836,22 @@ export function TourResults({
                   />
                 ))}
               </ul>
+              {allLevers.length > VISIBLE_LEVERS && (
+                <div className="mt-3 print:hidden">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllLevers((open) => !open)}
+                    aria-expanded={showAllLevers}
+                    className={cn(
+                      "inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-md)] px-3 text-xs font-semibold text-[var(--color-forest)] transition-colors hover:bg-[var(--color-ink)]/5",
+                      focusRingTool
+                    )}
+                  >
+                    <ChevronDown className={cn("size-4 transition-transform", showAllLevers && "rotate-180")} aria-hidden />
+                    {showAllLevers ? r.showTopLevers(VISIBLE_LEVERS) : r.showAllLevers(allLevers.length)}
+                  </button>
+                </div>
+              )}
             </>
           ) : (
             <p className="mt-4 rounded-[var(--radius-lg)] border border-dashed border-[var(--color-line)] p-4 text-sm text-[var(--color-muted)]">
@@ -627,10 +885,22 @@ export function TourResults({
               const themeGoals = goalLevers.filter((lever) => lever.theme === theme);
               return (
                 <div key={theme}>
-                  <p className="text-sm font-semibold">
-                    {themeGoals.length > 0 ? themeGoals.map((lever) => i18nLabel(lever.questionId)).join(", ") : t.themes[theme]}
-                    <span className="font-normal text-[var(--color-muted)]"> → {getProjectCategoryLabel(category, locale)}</span>
-                  </p>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-sm font-semibold">
+                      {themeGoals.length > 0 ? themeGoals.map((lever) => i18nLabel(lever.questionId)).join(", ") : t.themes[theme]}
+                      <span className="font-normal text-[var(--color-muted)]"> → {getProjectCategoryLabel(category, locale)}</span>
+                    </p>
+                    <Link
+                      href={`/${locale}/projekte?kategorie=${category}`}
+                      className={cn(
+                        "inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-forest)] underline underline-offset-2 hover:text-[var(--color-ink)] print:hidden",
+                        focusRingTool
+                      )}
+                    >
+                      {r.allCategoryProjects(getProjectCategoryLabel(category, locale))}
+                      <ArrowRight className="size-3.5" aria-hidden />
+                    </Link>
+                  </div>
                   <p className="mt-1 max-w-[58ch] text-xs leading-5 text-[var(--color-muted)]">{reason}</p>
                   <ul className="mt-3 grid gap-3 sm:grid-cols-2">
                     {matches.map((project) => (
@@ -707,7 +977,7 @@ export function TourResults({
           </dl>
           <p className="mt-3 text-[11px] leading-4 text-[var(--color-muted)]">
             {r.referenceNote}{" "}
-            <Link href={`/${locale}/methodik`} className={cn("font-semibold text-[var(--color-forest)] underline underline-offset-2", focusRingTool)}>
+            <Link href={`/${locale}/methodik#comparison`} className={cn("font-semibold text-[var(--color-forest)] underline underline-offset-2", focusRingTool)}>
               {r.allFactors}
             </Link>
           </p>
@@ -744,7 +1014,7 @@ export function TourResults({
         </div>
       </details>
 
-      <div className="mt-8">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-line)] pt-6 print:hidden">
         <button
           type="button"
           onClick={onContinue}
@@ -756,6 +1026,33 @@ export function TourResults({
           <Home className="size-4" aria-hidden />
           {r.toHouse}
         </button>
+
+        {hasAnswers && (
+          <div className="flex flex-wrap items-center gap-2" aria-label={r.planTitle}>
+            <button
+              type="button"
+              onClick={copySummary}
+              className={cn(
+                "inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white px-3.5 text-xs font-semibold text-[var(--color-ink)] transition-colors hover:border-[var(--color-forest)]/45 hover:bg-[var(--color-paper)]",
+                focusRingTool
+              )}
+            >
+              {copied ? <Check className="size-4 text-[var(--color-forest)]" aria-hidden /> : <Copy className="size-4 text-[var(--color-forest)]" aria-hidden />}
+              {copied ? r.planCopied : r.planCopy}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className={cn(
+                "inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white px-3.5 text-xs font-semibold text-[var(--color-ink)] transition-colors hover:border-[var(--color-forest)]/45 hover:bg-[var(--color-paper)]",
+                focusRingTool
+              )}
+            >
+              <Printer className="size-4 text-[var(--color-forest)]" aria-hidden />
+              {r.planPrint}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

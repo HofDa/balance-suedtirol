@@ -105,7 +105,7 @@ export default async function MethodologyPage({ params }: { params: Promise<{ lo
             {t.evidence.map((group, groupIndex) => (
               <section key={group.title} aria-labelledby={`evidence-${groupIndex}`}>
                 <div className="max-w-3xl">
-                  <h2 id={`evidence-${groupIndex}`} className={textTitleTight}>{group.title}</h2>
+                  <h2 id={`evidence-${groupIndex}`} className={cn(textTitleTight, "scroll-mt-24")}>{group.title}</h2>
                   <p className="mt-2 leading-7 text-[var(--color-muted)]">{group.intro}</p>
                 </div>
                 <div className="mt-6 overflow-hidden rounded-[var(--radius-xl)] border border-[var(--color-line)] bg-white">
@@ -132,7 +132,7 @@ export default async function MethodologyPage({ params }: { params: Promise<{ lo
 
       <section className="bg-[var(--color-ink)] py-14 text-white sm:py-20">
         <Container>
-          <div className="mb-16 grid gap-10 border-b border-white/10 pb-16 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+          <div id="comparison" className="mb-16 grid scroll-mt-24 gap-10 border-b border-white/10 pb-16 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
             <div>
               <Label size="section" tone="moss">{t.comparisonEyebrow}</Label>
               <h2 className={cn(textHeadline, "mt-4")}>{t.comparisonTitle}</h2>
@@ -168,7 +168,7 @@ export default async function MethodologyPage({ params }: { params: Promise<{ lo
         </Container>
       </section>
 
-      <section className="py-14 sm:py-20">
+      <section id="biodiversity" className="scroll-mt-20 py-14 sm:py-20">
         <Container>
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
             <SectionHeading eyebrow={t.biodiversityEyebrow} title={t.biodiversityTitle} copy={t.biodiversityCopy} />

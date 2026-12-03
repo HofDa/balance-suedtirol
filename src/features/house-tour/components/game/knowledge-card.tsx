@@ -16,6 +16,28 @@ import type { AnnualValues, TourOption, TourQuestion } from "../../model/types";
 export const objectImage = (questionId: string) =>
   withBasePath(`/images/house-tour/full-house/objects/${questionId}.webp`);
 
+/** Direkter Sprung zur passenden Faktorgruppe auf der Methodikseite. */
+const methodAnchorByQuestion: Record<string, string> = {
+  "bedroom-heating": "evidence-0",
+  "bedroom-standby": "evidence-0",
+  "living-tv-streaming": "evidence-0",
+  "living-lighting": "evidence-0",
+  "bath-water-heating": "evidence-0",
+  "bath-shower": "evidence-1",
+  "bath-toilet": "evidence-1",
+  "garden-ground": "evidence-1",
+  "kitchen-diet": "evidence-2",
+  "kitchen-origin": "evidence-2",
+  "kitchen-waste": "evidence-2",
+  "bedroom-textiles": "evidence-2",
+  "mobility-short": "evidence-3",
+  "mobility-km": "evidence-3",
+  "mobility-long": "evidence-3",
+  "garden-plants": "biodiversity",
+  "garden-structures": "biodiversity",
+  "living-plants": "biodiversity"
+};
+
 /**
  * Die Wissenskarte eines Gegenstands: die tiefe Ebene der Tour. Hier steht
  * alles, was vorher unter „Hintergrund und genaue Werte“ eingeklappt lag —
@@ -82,7 +104,7 @@ export function KnowledgeCardContent({
       </div>
 
       <Link
-        href={`/${locale}/methodik`}
+        href={`/${locale}/methodik${methodAnchorByQuestion[question.id] ? `#${methodAnchorByQuestion[question.id]}` : ""}`}
         className={cn(
           "inline-flex min-h-11 w-fit items-center gap-1 text-xs font-semibold text-[var(--color-forest)] underline underline-offset-2",
           focusRingTool

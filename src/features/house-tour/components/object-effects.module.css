@@ -583,6 +583,102 @@
   }
 }
 
+/* --- Kitchen, plants, textiles & active mobility ------------------------- */
+.kitchenSteam {
+  position: absolute;
+  aspect-ratio: 1.25;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--wisp, 255 255 255) / 0.58), rgb(var(--wisp, 255 255 255) / 0));
+  animation: steam-rise 3.1s ease-out infinite both;
+}
+.herbFloat {
+  position: absolute;
+  width: max(7px, 1.3cqw);
+  aspect-ratio: 0.58;
+  border-radius: 0 100% 0 100%;
+  background: linear-gradient(135deg, #9ad072, #3f7d3a);
+  box-shadow: 0 0 0 0.5px rgb(30 60 30 / 0.35);
+  animation: herb-rise 3.6s ease-in-out infinite both;
+}
+@keyframes herb-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) rotate(-18deg) scale(0.75);
+  }
+  25% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-25%, -220%) rotate(22deg) scale(1);
+  }
+}
+.glint {
+  position: absolute;
+  width: max(4px, 0.85cqw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fff9dc;
+  box-shadow: 0 0 6px 2px rgb(255 235 160 / 0.85);
+  animation: glint-twinkle 2.6s ease-in-out infinite both;
+}
+@keyframes glint-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  45% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+.driftStreak {
+  position: absolute;
+  height: max(2px, 0.35cqw);
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgb(225 238 245 / 0), rgb(255 255 255 / 0.85) 55%, rgb(225 238 245 / 0));
+  box-shadow: 0 0 2px rgb(40 70 60 / 0.25);
+  animation: drift-across 2.2s ease-out infinite both;
+}
+@keyframes drift-across {
+  0% {
+    opacity: 0;
+    transform: translateX(-35%);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(45%);
+  }
+}
+.mote {
+  position: absolute;
+  width: max(4px, 0.7cqw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(var(--mote, 255 248 228) / 0.85);
+  box-shadow: 0 0 4px 1px rgb(var(--mote, 255 248 228) / 0.5);
+  animation: mote-float 3.8s ease-in-out infinite both;
+}
+@keyframes mote-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10%) scale(0.5);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-20%, -180%) scale(1);
+  }
+}
+
 /* Reduced motion: the light states stay as a still picture, movement goes. */
 @media (prefers-reduced-motion: reduce) {
   .lampGlow,
@@ -605,7 +701,12 @@
   .steam,
   .drip,
   .ripple,
-  .beeTrack {
+  .beeTrack,
+  .kitchenSteam,
+  .herbFloat,
+  .glint,
+  .driftStreak,
+  .mote {
     display: none;
   }
 }

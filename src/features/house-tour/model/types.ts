@@ -117,6 +117,7 @@ export type TourAction =
   | { type: "SHOW_RESULTS" }
   | { type: "READ_CARD"; questionId: string }
   | { type: "SET_WHAT_IF"; questionId: string; optionId: string | null }
+  | { type: "CLEAR_WHAT_IF" }
   | { type: "TOGGLE_GOAL"; questionId: string }
   | { type: "RESTORE"; state: unknown }
   | { type: "RESET" };

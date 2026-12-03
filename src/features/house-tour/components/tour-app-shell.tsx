@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { focusRingTool } from "@/components/ui/focus";
 import { getRoom, availableRooms } from "../config/rooms";
 import { TourI18nProvider, useTourI18n } from "../i18n/context";
 import { useHouseTour } from "../hooks/use-house-tour";
@@ -56,6 +58,100 @@ const TourResults = dynamic(
   { loading: () => <div className="h-full bg-[var(--color-paper)]" aria-busy="true" /> }
 );
 
+function ResetConfirmDialog({
+  open,
+  onCancel,
+  onConfirm
+}: {
+  open: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const reduce = useReducedMotion();
+  const { t } = useTourI18n();
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const cancelHandler = useRef(onCancel);
+  useEffect(() => {
+    cancelHandler.current = onCancel;
+  }, [onCancel]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    cancelRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") cancelHandler.current();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      previous?.focus?.();
+    };
+  }, [open]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-[80] flex items-end justify-center bg-[var(--color-ink)]/45 p-4 sm:items-center"
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={reduce ? undefined : { opacity: 0 }}
+          onPointerDown={(event) => {
+            if (event.target === event.currentTarget) onCancel();
+          }}
+        >
+          <motion.section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="reset-dialog-title"
+            aria-describedby="reset-dialog-desc"
+            className="w-full max-w-sm rounded-[var(--radius-xl)] border border-[var(--color-line)] bg-white p-5 shadow-[0_24px_70px_rgba(32,55,44,0.2)]"
+            initial={reduce ? false : { y: 18, opacity: 0.6 }}
+            animate={{ y: 0, opacity: 1, transition: { duration: 0.2, ease: "easeOut" } }}
+            exit={reduce ? undefined : { y: 12, opacity: 0, transition: { duration: 0.14 } }}
+          >
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--color-sage)] text-[var(--color-forest)]">
+                <RotateCcw className="size-4" aria-hidden />
+              </span>
+              <h2 id="reset-dialog-title" className="text-base font-semibold leading-tight tracking-[-0.02em]">
+                {t.toolbar.resetTitle}
+              </h2>
+            </div>
+            <p id="reset-dialog-desc" className="mt-3 text-sm leading-6 text-[var(--color-muted)]">
+              {t.toolbar.resetConfirm}
+            </p>
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button
+                ref={cancelRef}
+                type="button"
+                onClick={onCancel}
+                className={cn(
+                  "inline-flex min-h-11 items-center rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white px-4 text-sm font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-paper)]",
+                  focusRingTool
+                )}
+              >
+                {t.toolbar.resetCancel}
+              </button>
+              <button
+                type="button"
+                onClick={onConfirm}
+                className={cn(
+                  "inline-flex min-h-11 items-center rounded-[var(--radius-md)] bg-[var(--color-clay-ink)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-ink)]",
+                  focusRingTool
+                )}
+              >
+                {t.toolbar.resetAction}
+              </button>
+            </div>
+          </motion.section>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export function TourAppShell({ locale }: { locale: Locale }) {
   return (
     <TourI18nProvider locale={locale}>
@@ -68,6 +164,7 @@ function TourApp({ locale }: { locale: Locale }) {
   const i18n = useTourI18n();
   const { state, dispatch, scores, totals, completedRooms, celebratedRooms, progress: discoveryState } = useHouseTour();
   const [folderOpen, setFolderOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
   const [panelNeed, setPanelNeed] = useState<number | null>(null);
   const reduce = useReducedMotion();
   // Die Kamera braucht den Raum, in den sie fährt oder aus dem sie kommt; beim
@@ -183,11 +280,15 @@ function TourApp({ locale }: { locale: Locale }) {
     : undefined;
 
   const reset = useCallback(() => {
-    if (window.confirm(i18n.t.toolbar.resetConfirm)) {
-      celebratedRooms.current.clear();
-      dispatch({ type: "RESET" });
-    }
-  }, [dispatch, celebratedRooms, i18n.t]);
+    setResetOpen(true);
+  }, []);
+
+  const confirmReset = useCallback(() => {
+    cancelFlight();
+    setResetOpen(false);
+    celebratedRooms.current.clear();
+    dispatch({ type: "RESET" });
+  }, [dispatch, celebratedRooms]);
 
   const answerQuestion = useCallback((questionId: string, optionId: string) => {
     dispatch({ type: "SELECT_ANSWER", questionId, optionId });
@@ -216,19 +317,32 @@ function TourApp({ locale }: { locale: Locale }) {
   const setWhatIf = useCallback((questionId: string, optionId: string | null) => {
     dispatch({ type: "SET_WHAT_IF", questionId, optionId });
   }, [dispatch]);
+  const clearWhatIf = useCallback(() => {
+    dispatch({ type: "CLEAR_WHAT_IF" });
+  }, [dispatch]);
   const toggleGoal = useCallback((questionId: string) => {
     dispatch({ type: "TOGGLE_GOAL", questionId });
   }, [dispatch]);
+  const unreadCards = Math.max(0, discoveryState.found - discoveryState.cardsRead);
+  const canReset = completedObjects > 0 || discoveryState.points > 0;
   const folder = (
-    <KnowledgeFolder
-      open={folderOpen}
-      onClose={() => setFolderOpen(false)}
-      answers={state.answers}
-      adjustments={state.adjustments}
-      cardsRead={state.cardsRead}
-      onReadCard={readCard}
-      locale={locale}
-    />
+    <>
+      <KnowledgeFolder
+        open={folderOpen}
+        onClose={() => setFolderOpen(false)}
+        answers={state.answers}
+        adjustments={state.adjustments}
+        cardsRead={state.cardsRead}
+        onReadCard={readCard}
+        onJumpToObject={openRoom}
+        locale={locale}
+      />
+      <ResetConfirmDialog
+        open={resetOpen}
+        onCancel={() => setResetOpen(false)}
+        onConfirm={confirmReset}
+      />
+    </>
   );
   const openCurrentObject = useCallback(
     () => dispatch({ type: "OPEN_OBJECT", questionIndex: state.activeQuestionIndex }),
@@ -257,11 +371,13 @@ function TourApp({ locale }: { locale: Locale }) {
   // Zweispaltenraster, statt mobil in einem 42dvh hohen Fenster zu scrollen.
   if (state.view === "results") {
     return (
-      <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[var(--color-paper)]">
-        <div className="h-14 shrink-0">
+      <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[var(--color-paper)] print:block print:h-auto print:overflow-visible print:bg-white">
+        <div className="h-14 shrink-0 print:hidden">
           <TourToolbar
             locale={locale}
             points={discoveryState.points}
+            unreadCards={unreadCards}
+            canReset={canReset}
             onOpenFolder={openFolder}
             view={state.view}
             completedObjects={completedObjects}
@@ -271,7 +387,7 @@ function TourApp({ locale }: { locale: Locale }) {
             onResults={showResults}
           />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
           <TourResults
             scores={scores}
             totals={totals}
@@ -281,6 +397,7 @@ function TourApp({ locale }: { locale: Locale }) {
             goals={state.goals}
             progress={discoveryState}
             onSetWhatIf={setWhatIf}
+            onClearWhatIf={clearWhatIf}
             onToggleGoal={toggleGoal}
             onOpenFolder={openFolder}
             answeredRooms={answeredRooms}
@@ -289,6 +406,7 @@ function TourApp({ locale }: { locale: Locale }) {
             locale={locale}
             onContinue={openHouse}
             onOpenRoom={continueRoom}
+            onOpenObject={openRoom}
           />
         </div>
         {folder}
@@ -311,6 +429,8 @@ function TourApp({ locale }: { locale: Locale }) {
         <TourToolbar
           locale={locale}
           points={discoveryState.points}
+          unreadCards={unreadCards}
+          canReset={canReset}
           onOpenFolder={openFolder}
           view={state.view}
           completedObjects={completedObjects}

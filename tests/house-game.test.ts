@@ -5,7 +5,7 @@ import { everydayUnits } from "../src/features/house-tour/config/game-copy";
 import { optionIcons } from "../src/features/house-tour/config/option-icons";
 import { presetsOnly } from "../src/features/house-tour/model/calculator";
 import { SOUTH_TYROL_HOUSEHOLD_KWH_PER_PERSON, alternativeValues, bestCaseSaving, bestSaving, optionValues, presetFor, totalValues } from "../src/features/house-tour/model/calculator";
-import { POINTS, co2Contributions, discovery, levers, whatIfTotals } from "../src/features/house-tour/model/game";
+import { POINTS, co2Contributions, discovery, levers, whatIfScores, whatIfTotals } from "../src/features/house-tour/model/game";
 import { answerRange, electricityShare, heatingBillUnit, landmark, yearInPictures } from "../src/features/house-tour/model/everyday";
 import { initialTourState, restoreTourState, tourReducer } from "../src/features/house-tour/model/reducer";
 import type { TourState } from "../src/features/house-tour/model/types";
@@ -52,12 +52,15 @@ test("Was-wäre-wenn ändert nie die echten Antworten oder die echte Bilanz", ()
   // Was-wäre-wenn für unbeantwortete Fragen gibt es nicht.
   state = tourReducer(state, { type: "SET_WHAT_IF", questionId: "kitchen-diet", optionId: "diet-plant" });
   assert.equal(state.whatIf["kitchen-diet"], undefined);
+  state = tourReducer(state, { type: "CLEAR_WHAT_IF" });
+  assert.deepEqual(state.whatIf, {});
 });
 
 test("ein Hebel empfiehlt nie etwas, das der Artenvielfalt schadet", () => {
   const answers = { "garden-ground": "lawn" };
   const found = levers(answers, {}, totalValues(answers, {}));
   assert.equal(found[0]?.best.id, "natural-bed");
+  assert.ok(found[0]!.biodiversityGain > 0);
   for (const item of allQuestions) for (const option of item.options) {
     const single = { [item.id]: option.id };
     for (const lever of levers(single, {}, totalValues(single, {}))) {
@@ -65,6 +68,31 @@ test("ein Hebel empfiehlt nie etwas, das der Artenvielfalt schadet", () => {
       assert.ok(!lever.best.regionalAverage, lever.questionId);
     }
   }
+});
+
+test("reine Biodiversitäts-Antworten und Schottergärten erscheinen als Hebel im Was-wäre-wenn", () => {
+  const answers = {
+    "garden-ground": "gravel",
+    "garden-plants": "few",
+    "garden-structures": "none"
+  };
+  const found = levers(answers, {}, totalValues(answers, {}));
+  assert.deepEqual(
+    found.map((lever) => [lever.questionId, lever.best.id]).sort(),
+    [
+      ["garden-ground", "natural-bed"],
+      ["garden-plants", "native"],
+      ["garden-structures", "diverse"]
+    ]
+  );
+  for (const lever of found) assert.ok(lever.biodiversityGain >= 13, lever.questionId);
+  const scoresNow = whatIfScores(answers, {}, {});
+  const scoresWithLevers = whatIfScores(answers, {}, {
+    "garden-ground": "natural-bed",
+    "garden-plants": "native",
+    "garden-structures": "diverse"
+  });
+  assert.ok(scoresWithLevers.biodiversity > scoresNow.biodiversity);
 });
 
 test("auch der Satz unter der Antwort empfiehlt nie Schotter oder „Weiß ich nicht“", () => {

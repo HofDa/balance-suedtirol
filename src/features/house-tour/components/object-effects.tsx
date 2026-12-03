@@ -76,13 +76,19 @@ const showerStyles: Record<string, { seconds: number; thin?: boolean; steamy: bo
   "bath-eco": { seconds: 1.05, thin: true, steamy: false }
 };
 
-/** Wärme über dem Bett: fossile Träger glühen orange, erneuerbare sanft. */
+/** Wärme über dem Bett und am Warmwasser: fossile Träger glühen orange, erneuerbare sanft. */
 const heatColors: Record<string, string> = {
   "heat-oil": "255 120 60",
   "heat-gas": "255 150 80",
   "heat-district": "255 200 120",
   "heat-pump": "255 215 150",
-  "heat-unknown": "255 170 100"
+  "heat-unknown": "255 170 100",
+  "oil-boiler": "255 120 60",
+  "gas-boiler": "255 150 80",
+  "electric-boiler": "255 175 110",
+  "district-heat": "255 205 128",
+  "solar-district": "255 228 145",
+  "heat-pump-water": "155 220 185"
 };
 
 const effects: Record<string, (input: EffectInput) => ReactNode> = {
@@ -137,13 +143,25 @@ const effects: Record<string, (input: EffectInput) => ReactNode> = {
       </>
     );
   },
-  // Waschbecken: ein Tropfen löst sich vom Hahn und trifft das Becken.
-  "bath-water-heating": () => (
-    <>
-      <span className={styles.drip} style={at(54.5, 15)} />
-      <span className={styles.ripple} style={at(54.5, 27, { width: "9%" })} />
-    </>
-  ),
+  // Waschbecken: Tropfen am Hahn und ein sanfter Wärmeschimmer nach Energieträger.
+  "bath-water-heating": ({ answer }) => {
+    const color = answer === "heat-pump"
+      ? heatColors["heat-pump-water"]
+      : heatColors[answer ?? ""] ?? "220 235 245";
+    const fossil = answer === "oil-boiler" || answer === "gas-boiler" || answer === "electric-boiler";
+    return (
+      <>
+        {answer && (
+          <span
+            className={styles.heatGlow}
+            style={at(54, 24, { width: fossil ? "88%" : "68%", "--heat": color, opacity: fossil ? 0.85 : 0.65 } as CSSProperties)}
+          />
+        )}
+        <span className={styles.drip} style={at(54.5, 15)} />
+        <span className={styles.ripple} style={at(54.5, 27, { width: "9%" })} />
+      </>
+    );
+  },
   // Toilette: Wasserringe im Becken, mehr Ringe bei mehr Spülungen, größer bei voller Spülung.
   "bath-toilet": ({ answer, quantity }) => {
     const rings = clamp(Math.round(quantity / 3), 1, 4);
@@ -203,6 +221,142 @@ const effects: Record<string, (input: EffectInput) => ReactNode> = {
         </svg>
       </span>
     ) : null,
+  // Kleiderschrank: mehr neue Kleidung, mehr treibende Faserpartikel; sparsam bleibt ruhig.
+  "bedroom-textiles": ({ answer, level }) => {
+    const count = answer === "textiles-slow" ? 2 : clamp(Math.round(2 + level * 6), 2, 8);
+    const tint = answer === "textiles-fast" ? "215 175 150" : "245 242 225";
+    return Array.from({ length: count }, (_, index) => (
+      <span
+        key={index}
+        className={styles.mote}
+        style={at(24 + ((index * 23) % 54), 32 + ((index * 19) % 42), {
+          "--mote": tint,
+          animationDelay: `${(index * 0.55).toFixed(2)}s`
+        } as CSSProperties)}
+      />
+    ));
+  },
+  // Zimmerpflanzen & Sofa: frische Blatt- und Lichtpunkte nach Begrünung.
+  "living-plants": ({ answer }) => {
+    const count = answer === "green-oasis" ? 5 : answer === "some-plants" ? 2 : 0;
+    return Array.from({ length: count }, (_, index) => (
+      <span
+        key={index}
+        className={styles.herbFloat}
+        style={at(22 + ((index * 19) % 58), 46 + ((index * 13) % 24), {
+          animationDelay: `${(index * 0.72).toFixed(2)}s`
+        })}
+      />
+    ));
+  },
+  // Küche — Ernährung: pflanzlich lässt frische Kräuterblätter und hellen Dampf
+  // aufsteigen; mehr Fleischmahlzeiten erzeugen dichteren, wärmeren Kochdunst.
+  "kitchen-diet": ({ answer, level }) => {
+    const wisps = clamp(Math.round(2 + level * 4), 2, 6);
+    const wispColor = answer === "diet-meat" || level > 0.55 ? "235 185 150" : "255 255 255";
+    const herbs = answer === "diet-plant" || level < 0.25 ? 4 : level < 0.55 ? 2 : 0;
+    return (
+      <>
+        {Array.from({ length: wisps }, (_, index) => (
+          <span
+            key={`wisp-${index}`}
+            className={styles.kitchenSteam}
+            style={at(30 + ((index * 17) % 42), 42 - (index % 2) * 8, {
+              width: `${28 + (index % 3) * 10}%`,
+              "--wisp": wispColor,
+              animationDelay: `${(index * 0.55).toFixed(2)}s`
+            } as CSSProperties)}
+          />
+        ))}
+        {Array.from({ length: herbs }, (_, index) => (
+          <span
+            key={`herb-${index}`}
+            className={styles.herbFloat}
+            style={at(28 + index * 14, 48, { animationDelay: `${(index * 0.85).toFixed(2)}s` })}
+          />
+        ))}
+      </>
+    );
+  },
+  // Küche — Herkunft: regional/saisonal schimmert warm, viel Import zieht
+  // Transport-Luftzüge über die Vorräte.
+  "kitchen-origin": ({ answer, level }) => {
+    const regional = answer === "origin-seasonal" || level >= 0.65;
+    if (regional) {
+      return Array.from({ length: 4 }, (_, index) => (
+        <span
+          key={index}
+          className={styles.glint}
+          style={at(24 + index * 17, 36 + (index % 2) * 18, { animationDelay: `${(index * 0.6).toFixed(2)}s` })}
+        />
+      ));
+    }
+    const streaks = answer === "origin-imported" || level < 0.35 ? 4 : 2;
+    return Array.from({ length: streaks }, (_, index) => (
+      <span
+        key={index}
+        className={styles.driftStreak}
+        style={at(20, 26 + index * 14, { width: "44%", animationDelay: `${(index * 0.55).toFixed(2)}s` })}
+      />
+    ));
+  },
+  // Küche — Lebensmittelabfall: gut geplant funkelt sauber; mehr Weggeworfenes
+  // lässt graue Dunstschwaden steigen.
+  "kitchen-waste": ({ answer, level }) => {
+    if (answer === "waste-planned" || level < 0.2) {
+      return Array.from({ length: 3 }, (_, index) => (
+        <span
+          key={index}
+          className={styles.glint}
+          style={at(32 + index * 18, 40 + (index % 2) * 14, { animationDelay: `${(index * 0.8).toFixed(2)}s` })}
+        />
+      ));
+    }
+    const wisps = clamp(Math.round(2 + level * 4), 2, 6);
+    return Array.from({ length: wisps }, (_, index) => (
+      <span
+        key={index}
+        className={styles.kitchenSteam}
+        style={at(34 + ((index * 16) % 34), 46, {
+          width: `${24 + (index % 2) * 10}%`,
+          "--wisp": "175 168 152",
+          animationDelay: `${(index * 0.55).toFixed(2)}s`
+        } as CSSProperties)}
+      />
+    ));
+  },
+  // Kurze Wege (Fahrrad): aktiv bringt frischen Fahrtwind und Blätter, das
+  // Auto auf Kurzstrecken lässt kleine Abgaswölkchen zurück.
+  "mobility-short": ({ answer, level }) => {
+    if (answer === "car" || answer === "short-average") {
+      const puffs = clamp(Math.round(1 + level * 3), 1, 4);
+      return Array.from({ length: puffs }, (_, index) => (
+        <span
+          key={index}
+          className={styles.exhaust}
+          style={at(38 + index * 8, 72, { width: "18%", animationDelay: `${(index * 2.5 / puffs).toFixed(2)}s` })}
+        />
+      ));
+    }
+    const streaks = clamp(Math.round(2 + level * 3), 2, 4);
+    return (
+      <>
+        {Array.from({ length: streaks }, (_, index) => (
+          <span
+            key={`breeze-${index}`}
+            className={styles.driftStreak}
+            style={at(18, 34 + index * 14, { width: "42%", animationDelay: `${(index * 0.45).toFixed(2)}s` })}
+          />
+        ))}
+        {answer === "active" && (
+          <>
+            <span className={styles.herbFloat} style={at(34, 48, { animationDelay: "0.2s" })} />
+            <span className={styles.herbFloat} style={at(60, 40, { animationDelay: "1.4s" })} />
+          </>
+        )}
+      </>
+    );
+  },
   // Apfelbaum: heimische Blüten ziehen Bienen an, Zierpflanzen kaum.
   "garden-plants": ({ answer }) => bees(answer === "native" ? 4 : answer === "ornamental" ? 1 : 0),
   // Insektenhotel: keine, zwei oder fünf Wildbienen.

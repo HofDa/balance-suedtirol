@@ -181,6 +181,8 @@ export function tourReducer(state: TourState, action: TourAction): TourState {
       else delete whatIf[action.questionId];
       return { ...state, whatIf };
     }
+    case "CLEAR_WHAT_IF":
+      return Object.keys(state.whatIf).length === 0 ? state : { ...state, whatIf: {} };
     case "TOGGLE_GOAL": {
       if (state.goals.includes(action.questionId)) {
         return { ...state, goals: state.goals.filter((id) => id !== action.questionId) };

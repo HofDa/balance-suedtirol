@@ -38,7 +38,10 @@ export type TourUi = {
     resultsAria: (done: number, total: number) => string;
     resultsDisabledAria: (total: number) => string;
     reset: string;
+    resetTitle: string;
     resetConfirm: string;
+    resetCancel: string;
+    resetAction: string;
     pointsAria: (points: number) => string;
   };
   panelRegion: string;
@@ -56,6 +59,7 @@ export type TourUi = {
     continueRoom: (room: string) => string;
     toResults: string;
     results: string;
+    roomsListAria: string;
   };
   house: {
     explored: (handled: number, total: number) => string;
@@ -165,6 +169,11 @@ export type TourUi = {
   roomComplete: {
     title: (room: string) => string;
     skipped: string;
+    catchUp: string;
+    editObject: (label: string) => string;
+    openCard: (label: string) => string;
+    insightLever: (topic: string, option: string) => Rich;
+    insightOptimal: string;
     cardRead: string;
     cardUnread: string;
     toResults: string;
@@ -179,16 +188,34 @@ export type TourUi = {
     waterExact: (liters: string) => string;
     yearCo2: string;
     co2Compare: (phrase: string) => string;
+    yearBiodiversity: string;
+    bioStatusHigh: string;
+    bioStatusMid: string;
+    bioStatusLow: string;
+    bioIndexHint: string;
+    bioGardenHint: string;
+    bioPoints: (n: number) => string;
+    biodiversityLabel: string;
     topTitle: string;
     topLead: string;
+    topWaterTitle: string;
+    topWaterLead: string;
     topRowAria: (label: string, value: string, percent: number) => string;
+    topWaterRowAria: (label: string, value: string, percent: number) => string;
+    topJumpAria: (label: string) => string;
+    topTabCo2: string;
+    topTabWater: string;
     summary: (p: { points: number; cards: number; total: number }) => Rich;
     openFolder: string;
     continueRoom: (room: string) => string;
     stillOpen: (rooms: string) => string;
+    openRoomsLabel: string;
     whatIfTitle: string;
     whatIfLead: string;
     whatIfHint: string;
+    whatIfReset: string;
+    showAllLevers: (total: number) => string;
+    showTopLevers: (count: number) => string;
     withLevers: (n: number) => string;
     bathtubs: string;
     water: string;
@@ -210,8 +237,10 @@ export type TourUi = {
     noGoalsLead: (n: number, theme: string) => string;
     leverShareCo2: (percent: string) => string;
     leverShareWater: (percent: string) => string;
+    leverShareBio: (gain: number) => string;
     whyNot: string;
     viewProject: string;
+    allCategoryProjects: (category: string) => string;
     exactTitle: string;
     exactEmpty: string;
     noAnswers: string;
@@ -230,6 +259,12 @@ export type TourUi = {
     percentOfModel: (percent: number) => string;
     sameObjects: string;
     toHouse: string;
+    planTitle: string;
+    planCopy: string;
+    planCopied: string;
+    planPrint: string;
+    planGoalsHeading: string;
+    planProjectsHeading: string;
   };
   themes: { water: string; biodiversity: string; carbon: string };
   reasons: Record<ScoreDimension, string>;
@@ -400,7 +435,10 @@ const de: TourUi = {
     resultsAria: (done, total) => `Bilanz ansehen. ${done} von ${total} Objekten bearbeitet`,
     resultsDisabledAria: (total) => `Bilanz noch nicht verfügbar. Beantworte zuerst ein Objekt von ${total}`,
     reset: "Tour zurücksetzen",
-    resetConfirm: "Möchtest du alle Antworten des Lebensraum-Checks zurücksetzen?",
+    resetTitle: "Antworten zurücksetzen?",
+    resetConfirm: "Möchtest du alle Antworten, Einstellungen und Vorhaben des Lebensraum-Checks löschen?",
+    resetCancel: "Abbrechen",
+    resetAction: "Zurücksetzen",
     pointsAria: (points) => `${points} Entdeckerpunkte. Wissensmappe öffnen`
   },
   panelRegion: "Fragen, Werte und Steuerung",
@@ -421,7 +459,8 @@ const de: TourUi = {
     foundAria: (found, total) => `${found} von ${total} Gegenständen entdeckt`,
     continueRoom: (room) => `Weiter: ${room}`,
     toResults: "Zur Auswertung",
-    results: "Auswertung"
+    results: "Auswertung",
+    roomsListAria: "Räume des Hauses"
   },
   house: {
     explored: (handled, total) => `${handled}/${total} erkundet`,
@@ -458,7 +497,7 @@ const de: TourUi = {
   pointsShort: "Punkte",
   folder: "Wissensmappe",
   folderCount: (read, total) => `${read} von ${total} Karten`,
-  folderCardAria: (label, state) => `${label}, ${state === "read" ? "gelesen" : state === "new" ? "neu" : "noch nicht entdeckt"}`,
+  folderCardAria: (label, state) => `${label}, ${state === "read" ? "gelesen" : state === "new" ? "neu" : "noch nicht entdeckt — antippen zum Hinzuspringen"}`,
   card: {
     open: "Wissenskarte öffnen",
     close: "Karte schließen",
@@ -559,6 +598,11 @@ const de: TourUi = {
   roomComplete: {
     title: (room) => `${room} entdeckt`,
     skipped: "übersprungen",
+    catchUp: "Nachholen",
+    editObject: (label) => `${label} bearbeiten`,
+    openCard: (label) => `Wissenskarte zu ${label} öffnen`,
+    insightLever: (topic, option) => ["Größter Hebel hier: ", { b: topic }, " — mit „", { b: option }, "“ lässt sich am meisten bewegen."],
+    insightOptimal: "In diesem Raum nutzt du deine Möglichkeiten schon sehr gut.",
     cardRead: "Wissenskarte gelesen",
     cardUnread: "Wissenskarte noch nicht gelesen",
     toResults: "Zur Auswertung",
@@ -573,9 +617,23 @@ const de: TourUi = {
     waterExact: (liters) => `${liters} Liter im Jahr`,
     yearCo2: "Klimawirkung",
     co2Compare: (phrase) => `so viel wie ${phrase}`,
+    yearBiodiversity: "Lebensraum & Artenvielfalt",
+    bioStatusHigh: "Starker Rückenwind für die Natur",
+    bioStatusMid: "Solider Anfang mit Spielraum",
+    bioStatusLow: "Hier wartet viel Spielraum",
+    bioIndexHint: "Didaktischer Index (Basis 50)",
+    bioGardenHint: "Der Garten prägt diesen Wert am stärksten.",
+    bioPoints: (n) => `+${n} Biodiversitätspunkte`,
+    biodiversityLabel: "Biodiversität:",
     topTitle: "Wo das meiste CO₂ entsteht",
     topLead: "Deine Gegenstände mit dem größten Anteil an deiner erfassten Klimawirkung.",
+    topWaterTitle: "Wo das meiste Wasser fließt",
+    topWaterLead: "Deine Gegenstände mit dem größten Anteil an deinem direkten Leitungswasserverbrauch.",
     topRowAria: (label, value, percent) => `${label}: ${value} CO₂ im Jahr, ${percent} % deiner erfassten Klimawirkung`,
+    topWaterRowAria: (label, value, percent) => `${label}: ${value} Wasser im Jahr, ${percent} % deines Wasserverbrauchs`,
+    topJumpAria: (label) => `${label} im Haus ansehen oder ändern`,
+    topTabCo2: "CO₂",
+    topTabWater: "Wasser",
     summary: ({ points, cards, total }) => [
       { b: `${points} Entdeckerpunkte` },
       " — und ",
@@ -585,9 +643,13 @@ const de: TourUi = {
     openFolder: "Wissensmappe öffnen",
     continueRoom: (room) => `Weiter: ${room}`,
     stillOpen: (rooms) => `Noch offen: ${rooms}. Die Bilanz unten ist bis dahin ein Zwischenstand.`,
+    openRoomsLabel: "Noch offene Räume:",
     whatIfTitle: "Was wäre, wenn …?",
     whatIfLead: "Ein Hebel ist eine andere Antwort bei einem deiner Gegenstände — jeweils die, die am meisten ändert. Schalte ihn ein, und die Leiste darüber rechnet dein Jahr neu. Deine echten Antworten bleiben dabei, wie sie sind.",
     whatIfHint: "Schalte einen Hebel ein, um zu sehen, was er im Jahr ausmacht.",
+    whatIfReset: "Alle ausschalten",
+    showAllLevers: (total) => `Alle ${total} Hebel anzeigen`,
+    showTopLevers: (count) => `Nur die größten ${count}`,
     withLevers: (n) => (n === 1 ? "Mit diesem Hebel:" : `Mit ${n} Hebeln:`),
     bathtubs: "Badewannen",
     water: "Wasser",
@@ -611,8 +673,10 @@ const de: TourUi = {
     noGoalsLead: (n, theme) => `Beim Thema ${theme} steckt in deinen Antworten am meisten Spielraum. Diese Projekte arbeiten in Südtirol am selben Thema — als Anregung, nicht als Ausgleich. Merk dir bis zu ${n} Hebel als Vorhaben, dann zeigen wir Projekte zu genau diesen.`,
     leverShareCo2: (percent) => `${percent} % deiner Klimawirkung`,
     leverShareWater: (percent) => `${percent} % deines Wasserverbrauchs`,
+    leverShareBio: (gain) => `+${gain} Punkte für deinen Lebensraum`,
     whyNot: "Warum wir nicht kompensieren",
     viewProject: "Projekt ansehen",
+    allCategoryProjects: (category) => `Alle Projekte im Bereich ${category} ansehen`,
     exactTitle: "Genaue Bilanz und Methodik",
     exactEmpty: "noch leer",
     noAnswers: "Beantworte mindestens eine Frage, bevor Zahlen eingeordnet werden. ",
@@ -631,7 +695,13 @@ const de: TourUi = {
     modelComparison: "Modellvergleich",
     percentOfModel: (percent) => `${percent} % des Modellvergleichs`,
     sameObjects: "für dieselben Gegenstände",
-    toHouse: "Zur Hausübersicht"
+    toHouse: "Zur Hausübersicht",
+    planTitle: "Zum Mitnehmen",
+    planCopy: "Zusammenfassung kopieren",
+    planCopied: "Kopiert",
+    planPrint: "Drucken / PDF",
+    planGoalsHeading: "Meine Vorhaben",
+    planProjectsHeading: "Passende Projekte in Südtirol"
   },
   themes: { water: "Wasser", biodiversity: "Lebensraum", carbon: "Klima" },
   reasons: {
@@ -680,7 +750,10 @@ const it: TourUi = {
     resultsAria: (done, total) => `Guarda il bilancio. ${done} di ${total} oggetti completati`,
     resultsDisabledAria: (total) => `Bilancio non ancora disponibile. Rispondi prima a uno dei ${total} oggetti`,
     reset: "Ricomincia il percorso",
-    resetConfirm: "Vuoi cancellare tutte le risposte del Check degli habitat?",
+    resetTitle: "Cancellare le risposte?",
+    resetConfirm: "Vuoi cancellare tutte le risposte, le impostazioni e i propositi del Check degli habitat?",
+    resetCancel: "Annulla",
+    resetAction: "Ricomincia",
     pointsAria: (points) => `${points} punti scoperta. Apri la cartella delle conoscenze`
   },
   panelRegion: "Domande, valori e comandi",
@@ -701,7 +774,8 @@ const it: TourUi = {
     foundAria: (found, total) => `${found} di ${total} oggetti scoperti`,
     continueRoom: (room) => `Avanti: ${room}`,
     toResults: "Al risultato",
-    results: "Risultato"
+    results: "Risultato",
+    roomsListAria: "Stanze della casa"
   },
   house: {
     explored: (handled, total) => `${handled}/${total} esplorati`,
@@ -738,7 +812,7 @@ const it: TourUi = {
   pointsShort: "punti",
   folder: "Cartella delle conoscenze",
   folderCount: (read, total) => `${read} di ${total} schede`,
-  folderCardAria: (label, state) => `${label}, ${state === "read" ? "letta" : state === "new" ? "nuova" : "non ancora scoperta"}`,
+  folderCardAria: (label, state) => `${label}, ${state === "read" ? "letta" : state === "new" ? "nuova" : "non ancora scoperta — tocca per andare all’oggetto"}`,
   card: {
     open: "Apri la scheda",
     close: "Chiudi la scheda",
@@ -839,6 +913,11 @@ const it: TourUi = {
   roomComplete: {
     title: (room) => `${room}: scoperto`,
     skipped: "saltato",
+    catchUp: "Recupera",
+    editObject: (label) => `Modifica ${label}`,
+    openCard: (label) => `Apri la scheda su ${label}`,
+    insightLever: (topic, option) => ["Leva principale qui: ", { b: topic }, " — con «", { b: option }, "» cambia di più."],
+    insightOptimal: "In questa stanza stai già sfruttando molto bene le tue possibilità.",
     cardRead: "Scheda letta",
     cardUnread: "Scheda non ancora letta",
     toResults: "Al risultato",
@@ -853,9 +932,23 @@ const it: TourUi = {
     waterExact: (liters) => `${liters} litri all’anno`,
     yearCo2: "Impatto sul clima",
     co2Compare: (phrase) => `quanto ${phrase}`,
+    yearBiodiversity: "Habitat e biodiversità",
+    bioStatusHigh: "Forte slancio per la natura",
+    bioStatusMid: "Buon inizio con margine",
+    bioStatusLow: "Qui c’è molto margine",
+    bioIndexHint: "Indice didattico (base 50)",
+    bioGardenHint: "Il giardino incide più di tutto su questo valore.",
+    bioPoints: (n) => `+${n} punti biodiversità`,
+    biodiversityLabel: "Biodiversità:",
     topTitle: "Dove nasce più CO₂",
     topLead: "I tuoi oggetti con la quota maggiore del tuo impatto sul clima rilevato.",
+    topWaterTitle: "Dove scorre più acqua",
+    topWaterLead: "I tuoi oggetti con la quota maggiore del tuo consumo diretto di acqua del rubinetto.",
     topRowAria: (label, value, percent) => `${label}: ${value} di CO₂ all’anno, ${percent} % del tuo impatto sul clima rilevato`,
+    topWaterRowAria: (label, value, percent) => `${label}: ${value} d’acqua all’anno, ${percent} % del tuo consumo d’acqua`,
+    topJumpAria: (label) => `Guarda o modifica ${label} nella casa`,
+    topTabCo2: "CO₂",
+    topTabWater: "Acqua",
     summary: ({ points, cards, total }) => [
       { b: `${points} punti scoperta` },
       " — e ",
@@ -865,9 +958,13 @@ const it: TourUi = {
     openFolder: "Apri la cartella delle conoscenze",
     continueRoom: (room) => `Avanti: ${room}`,
     stillOpen: (rooms) => `Ancora da scoprire: ${rooms}. Fino ad allora il bilancio qui sotto è provvisorio.`,
+    openRoomsLabel: "Stanze ancora aperte:",
     whatIfTitle: "E se …?",
     whatIfLead: "Una leva è un’altra risposta per uno dei tuoi oggetti — ogni volta quella che cambia di più. Attivala e la barra sopra ricalcola il tuo anno. Le tue risposte vere restano come sono.",
     whatIfHint: "Attiva una leva per vedere quanto conta in un anno.",
+    whatIfReset: "Spegni tutte",
+    showAllLevers: (total) => `Mostra tutte le ${total} leve`,
+    showTopLevers: (count) => `Solo le ${count} principali`,
     withLevers: (n) => (n === 1 ? "Con questa leva:" : `Con ${n} leve:`),
     bathtubs: "vasche da bagno",
     water: "d’acqua",
@@ -891,8 +988,10 @@ const it: TourUi = {
     noGoalsLead: (n, theme) => `Nelle tue risposte il margine maggiore è sul tema ${theme.toLowerCase()}. Questi progetti lavorano sullo stesso tema in Alto Adige — come spunto, non come compensazione. Segna fino a ${n} leve come propositi e ti mostreremo progetti proprio su quelle.`,
     leverShareCo2: (percent) => `${percent} % del tuo impatto sul clima`,
     leverShareWater: (percent) => `${percent} % del tuo consumo d’acqua`,
+    leverShareBio: (gain) => `+${gain} punti per il tuo habitat`,
     whyNot: "Perché non compensiamo",
     viewProject: "Vedi il progetto",
+    allCategoryProjects: (category) => `Vedi tutti i progetti nella categoria ${category}`,
     exactTitle: "Bilancio esatto e metodo",
     exactEmpty: "ancora vuoto",
     noAnswers: "Rispondi ad almeno una domanda prima che i numeri vengano inquadrati. ",
@@ -911,7 +1010,13 @@ const it: TourUi = {
     modelComparison: "Confronto modello",
     percentOfModel: (percent) => `${percent} % del confronto modello`,
     sameObjects: "per gli stessi oggetti",
-    toHouse: "Alla panoramica della casa"
+    toHouse: "Alla panoramica della casa",
+    planTitle: "Da portare con te",
+    planCopy: "Copia riepilogo",
+    planCopied: "Copiato",
+    planPrint: "Stampa / PDF",
+    planGoalsHeading: "I miei propositi",
+    planProjectsHeading: "Progetti adatti in Alto Adige"
   },
   themes: { water: "Acqua", biodiversity: "Habitat", carbon: "Clima" },
   reasons: {
@@ -960,7 +1065,10 @@ const en: TourUi = {
     resultsAria: (done, total) => `See balance. ${done} of ${total} objects done`,
     resultsDisabledAria: (total) => `Balance not available yet. Answer one of the ${total} objects first`,
     reset: "Reset the tour",
-    resetConfirm: "Do you want to reset all answers of the Habitat Check?",
+    resetTitle: "Reset your answers?",
+    resetConfirm: "Do you want to clear all answers, adjustments and goals from the Habitat Check?",
+    resetCancel: "Cancel",
+    resetAction: "Reset",
     pointsAria: (points) => `${points} discovery points. Open the knowledge folder`
   },
   panelRegion: "Questions, values and controls",
@@ -981,7 +1089,8 @@ const en: TourUi = {
     foundAria: (found, total) => `${found} of ${total} objects discovered`,
     continueRoom: (room) => `Next: ${room}`,
     toResults: "To the result",
-    results: "Result"
+    results: "Result",
+    roomsListAria: "Rooms of the house"
   },
   house: {
     explored: (handled, total) => `${handled}/${total} explored`,
@@ -1018,7 +1127,7 @@ const en: TourUi = {
   pointsShort: "points",
   folder: "Knowledge folder",
   folderCount: (read, total) => `${read} of ${total} cards`,
-  folderCardAria: (label, state) => `${label}, ${state === "read" ? "read" : state === "new" ? "new" : "not discovered yet"}`,
+  folderCardAria: (label, state) => `${label}, ${state === "read" ? "read" : state === "new" ? "new" : "not discovered yet — tap to jump there"}`,
   card: {
     open: "Open knowledge card",
     close: "Close card",
@@ -1119,6 +1228,11 @@ const en: TourUi = {
   roomComplete: {
     title: (room) => `${room} discovered`,
     skipped: "skipped",
+    catchUp: "Catch up",
+    editObject: (label) => `Edit ${label}`,
+    openCard: (label) => `Open knowledge card for ${label}`,
+    insightLever: (topic, option) => ["Biggest lever here: ", { b: topic }, " — switching to “", { b: option }, "” moves the needle most."],
+    insightOptimal: "You’re already making the most of your options in this room.",
     cardRead: "Knowledge card read",
     cardUnread: "Knowledge card not read yet",
     toResults: "To the result",
@@ -1133,9 +1247,23 @@ const en: TourUi = {
     waterExact: (liters) => `${liters} litres a year`,
     yearCo2: "Climate impact",
     co2Compare: (phrase) => `as much as ${phrase}`,
+    yearBiodiversity: "Habitat & biodiversity",
+    bioStatusHigh: "Strong tailwind for wildlife",
+    bioStatusMid: "Solid start with room to grow",
+    bioStatusLow: "Plenty of room to help nature",
+    bioIndexHint: "Teaching index (baseline 50)",
+    bioGardenHint: "The garden shapes this value most.",
+    bioPoints: (n) => `+${n} biodiversity points`,
+    biodiversityLabel: "Biodiversity:",
     topTitle: "Where most of the CO₂ comes from",
     topLead: "Your objects with the largest share of your recorded climate impact.",
+    topWaterTitle: "Where most of the water goes",
+    topWaterLead: "Your objects with the largest share of your direct tap-water use.",
     topRowAria: (label, value, percent) => `${label}: ${value} CO₂ a year, ${percent} % of your recorded climate impact`,
+    topWaterRowAria: (label, value, percent) => `${label}: ${value} water a year, ${percent} % of your water use`,
+    topJumpAria: (label) => `Inspect or change ${label} in the house`,
+    topTabCo2: "CO₂",
+    topTabWater: "Water",
     summary: ({ points, cards, total }) => [
       { b: `${points} discovery points` },
       " — and ",
@@ -1145,9 +1273,13 @@ const en: TourUi = {
     openFolder: "Open knowledge folder",
     continueRoom: (room) => `Next: ${room}`,
     stillOpen: (rooms) => `Still to discover: ${rooms}. Until then the balance below is provisional.`,
+    openRoomsLabel: "Rooms still open:",
     whatIfTitle: "What if …?",
     whatIfLead: "A lever is a different answer for one of your objects — the one that changes the most. Switch it on and the bar above recalculates your year. Your real answers stay as they are.",
     whatIfHint: "Switch on a lever to see what it makes up in a year.",
+    whatIfReset: "Clear all",
+    showAllLevers: (total) => `Show all ${total} levers`,
+    showTopLevers: (count) => `Show top ${count} only`,
     withLevers: (n) => (n === 1 ? "With this lever:" : `With ${n} levers:`),
     bathtubs: "bathtubs",
     water: "of water",
@@ -1171,8 +1303,10 @@ const en: TourUi = {
     noGoalsLead: (n, theme) => `Your answers leave the most room on ${theme.toLowerCase()}. These projects work on the same topic in South Tyrol — as inspiration, not as offsetting. Save up to ${n} levers as goals and we’ll show projects for exactly those.`,
     leverShareCo2: (percent) => `${percent} % of your climate impact`,
     leverShareWater: (percent) => `${percent} % of your water use`,
+    leverShareBio: (gain) => `+${gain} points for your habitat`,
     whyNot: "Why we don’t offset",
     viewProject: "View project",
+    allCategoryProjects: (category) => `View all ${category} projects`,
     exactTitle: "Exact balance and method",
     exactEmpty: "still empty",
     noAnswers: "Answer at least one question before the numbers are put in context. ",
@@ -1191,7 +1325,13 @@ const en: TourUi = {
     modelComparison: "Model comparison",
     percentOfModel: (percent) => `${percent} % of the model comparison`,
     sameObjects: "for the same objects",
-    toHouse: "To the house overview"
+    toHouse: "To the house overview",
+    planTitle: "To take with you",
+    planCopy: "Copy summary",
+    planCopied: "Copied",
+    planPrint: "Print / PDF",
+    planGoalsHeading: "My goals",
+    planProjectsHeading: "Matching projects in South Tyrol"
   },
   themes: { water: "Water", biodiversity: "Habitat", carbon: "Climate" },
   reasons: {

@@ -1,22 +1,36 @@
 "use client";
 
-import { BookOpen, ChevronRight, Home, SkipForward } from "lucide-react";
+import { useMemo } from "react";
+import { BookOpen, Check, ChevronRight, Home, SkipForward, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { focusRingTool } from "@/components/ui/focus";
 import { useTourI18n } from "../i18n/context";
 import type { LocalizedRoom } from "../i18n/localize";
-import { POINTS } from "../model/game";
-import { optionValues } from "../model/calculator";
+import { POINTS, levers as findLevers } from "../model/game";
+import { optionValues, totalValues } from "../model/calculator";
 import { everydayLine } from "../model/everyday";
+import type { Rich } from "../i18n/ui";
 import type { TourRoom } from "../model/types";
 import { objectImage } from "./game/knowledge-card";
+
+function RichLine({ parts }: { parts: Rich }) {
+  return (
+    <>
+      {parts.map((part, index) =>
+        typeof part === "string" ? part : (
+          <strong key={index} className="font-semibold text-[var(--color-ink)]">{part.b}</strong>
+        )
+      )}
+    </>
+  );
+}
 
 /**
  * Raumabschluss als Runde im Rückblick: je Gegenstand die eigene Antwort in
  * dem Satz aus dem Alltag, den man beim Eingeben gesehen hat, und welche
- * Karten gesammelt sind. Die Bilanz steht hier bewusst nicht
- * mehr; sie kommt am Ende mit den Hebeln, wo man mit ihr etwas anfangen kann.
+ * Karten gesammelt sind. Jede Zeile führt direkt zum Gegenstand zurück oder
+ * öffnet die zugehörige Wissenskarte; darüber steht der größte Hebel im Raum.
  */
 export function RoomCompleteView({
   room,
@@ -26,6 +40,8 @@ export function RoomCompleteView({
   nextRoom,
   allComplete,
   reduceMotion,
+  onSelectObject,
+  onOpenCard,
   onResults,
   onNextRoom,
   onHouse
@@ -37,13 +53,15 @@ export function RoomCompleteView({
   nextRoom?: TourRoom;
   allComplete: boolean;
   reduceMotion: boolean | null;
+  onSelectObject: (index: number) => void;
+  onOpenCard: (questionId: string) => void;
   onResults: () => void;
   onNextRoom: () => void;
   onHouse: () => void;
 }) {
   const { t, locale } = useTourI18n();
   const completion = "completion" in room ? room.completion : room.description;
-  const rows = room.questions.map((question) => {
+  const rows = room.questions.map((question, index) => {
     const answerId = answers[question.id];
     const answered = Boolean(answerId);
     const read = Boolean(cardsRead[question.id]);
@@ -52,9 +70,26 @@ export function RoomCompleteView({
     const line = option
       ? everydayLine(question.id, optionValues(question.id, option.id, answers, adjustments), null, option.impact, locale).headline
       : null;
-    return { question, answered, read, points, line };
+    return { question, index, answered, read, points, line };
   });
   const roomPoints = rows.reduce((sum, row) => sum + row.points, 0);
+  const anyAnswered = rows.some((row) => row.answered);
+
+  const roomInsight = useMemo(() => {
+    if (!anyAnswered) return null;
+    const roomAnswers = Object.fromEntries(
+      room.questions
+        .filter((item) => answers[item.id])
+        .map((item) => [item.id, answers[item.id]])
+    );
+    const roomTotals = totalValues(roomAnswers, adjustments);
+    const topLever = findLevers(answers, adjustments, roomTotals).find((lever) => lever.roomId === room.id);
+    if (!topLever) return { kind: "optimal" as const };
+    const localizedQuestion = room.questions.find((item) => item.id === topLever.questionId);
+    const optionLabel = localizedQuestion?.options.find((item) => item.id === topLever.best.id)?.label ?? topLever.best.label;
+    const topicLabel = t.topics[topLever.questionId] ?? localizedQuestion?.sceneLabel ?? topLever.sceneLabel;
+    return { kind: "lever" as const, topic: topicLabel, option: optionLabel };
+  }, [anyAnswered, room, answers, adjustments, t.topics]);
 
   return (
     <motion.div
@@ -75,31 +110,69 @@ export function RoomCompleteView({
       </div>
       <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">{completion}</p>
 
-      <ul className="mt-5 grid gap-1.5">
-        {rows.map(({ question, answered, read, line }, index) => (
+      {roomInsight && (
+        <div className="mt-4 flex items-start gap-2.5 rounded-[var(--radius-lg)] bg-[var(--color-sage)]/45 px-3.5 py-2.5 text-xs leading-5 text-[var(--color-ink)]/85">
+          <Sparkles className="mt-0.5 size-4 shrink-0 text-[var(--color-forest)]" aria-hidden />
+          <p>
+            {roomInsight.kind === "lever" ? (
+              <RichLine parts={t.roomComplete.insightLever(roomInsight.topic, roomInsight.option)} />
+            ) : (
+              t.roomComplete.insightOptimal
+            )}
+          </p>
+        </div>
+      )}
+
+      <ul className="mt-4 grid gap-1.5">
+        {rows.map(({ question, index, answered, read, line }) => (
           <motion.li
             key={question.id}
             initial={reduceMotion ? false : { opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: reduceMotion ? 0 : 0.25 + index * 0.08, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="flex min-h-14 items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white px-2.5 py-1.5"
+            transition={{ delay: reduceMotion ? 0 : 0.2 + index * 0.07, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="flex min-h-14 items-center gap-1.5 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-1.5 transition-colors hover:border-[var(--color-forest)]/45"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={objectImage(question.id)} alt="" className="size-10 shrink-0 object-contain" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold">{question.sceneLabel}</span>
-              {line && <span className="mt-0.5 block text-xs leading-4 text-[var(--color-muted)]">{line}</span>}
-            </span>
-            {!answered ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-muted)]">
-                <SkipForward className="size-3" aria-hidden />
-                {t.roomComplete.skipped}
+            <button
+              type="button"
+              onClick={() => onSelectObject(index)}
+              aria-label={t.roomComplete.editObject(question.sceneLabel)}
+              className={cn(
+                "flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-[var(--radius-md)] px-1 text-left transition-colors hover:bg-[var(--color-paper)]",
+                focusRingTool
+              )}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={objectImage(question.id)} alt="" className="size-10 shrink-0 object-contain" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">{question.sceneLabel}</span>
+                {line ? (
+                  <span className="mt-0.5 block text-xs leading-4 text-[var(--color-muted)]">{line}</span>
+                ) : (
+                  <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-forest)]">
+                    <SkipForward className="size-3" aria-hidden />
+                    {t.roomComplete.skipped} · {t.roomComplete.catchUp}
+                  </span>
+                )}
               </span>
-            ) : null}
-            <BookOpen
-              className={cn("size-4 shrink-0", read ? "text-[var(--color-forest)]" : "text-[var(--color-ink)]/20")}
-              aria-label={read ? t.roomComplete.cardRead : t.roomComplete.cardUnread}
-            />
+            </button>
+            {answered && (
+              <button
+                type="button"
+                onClick={() => onOpenCard(question.id)}
+                title={read ? t.roomComplete.cardRead : t.roomComplete.cardUnread}
+                aria-label={`${t.roomComplete.openCard(question.sceneLabel)} (${read ? t.roomComplete.cardRead : t.roomComplete.cardUnread})`}
+                className={cn(
+                  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-[var(--radius-md)] px-2.5 text-xs font-semibold transition-colors",
+                  read
+                    ? "text-[var(--color-forest)] hover:bg-[var(--color-ink)]/5"
+                    : "bg-[var(--color-sage)]/55 text-[var(--color-forest)] hover:bg-[var(--color-sage)]",
+                  focusRingTool
+                )}
+              >
+                {read ? <Check className="size-3.5" aria-hidden /> : <BookOpen className="size-4" aria-hidden />}
+                {!read && <span className="tabular-nums">+{POINTS.card}</span>}
+              </button>
+            )}
           </motion.li>
         ))}
       </ul>

@@ -15,16 +15,17 @@ import { useTourI18n } from "../i18n/context";
  * Der Punktestand ist zugleich der Weg in die Wissensmappe: Punkte entstehen
  * dort, wo Wissen gesammelt wird. Bei jedem Zuwachs federt die Zahl einmal.
  */
-function PointsButton({ points, onClick }: { points: number; onClick: () => void }) {
+function PointsButton({ points, unreadCards = 0, onClick }: { points: number; unreadCards?: number; onClick: () => void }) {
   const reduce = useReducedMotion();
   const { t } = useTourI18n();
   return (
     <button
       type="button"
       onClick={onClick}
+      title={t.toolbar.pointsAria(points)}
       aria-label={t.toolbar.pointsAria(points)}
       className={cn(
-        "inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-2.5 text-xs font-semibold text-[var(--color-forest)] transition-colors hover:bg-[var(--color-ink)]/5",
+        "relative inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-2.5 text-xs font-semibold text-[var(--color-forest)] transition-colors hover:bg-[var(--color-ink)]/5",
         focusRingTool
       )}
     >
@@ -38,6 +39,9 @@ function PointsButton({ points, onClick }: { points: number; onClick: () => void
       >
         {points}
       </motion.span>
+      {unreadCards > 0 && (
+        <span className="absolute right-1.5 top-2 size-2 rounded-full bg-[var(--color-forest)] ring-2 ring-[var(--color-paper)]" aria-hidden />
+      )}
     </button>
   );
 }
@@ -45,6 +49,8 @@ function PointsButton({ points, onClick }: { points: number; onClick: () => void
 export function TourToolbar({
   locale,
   points,
+  unreadCards = 0,
+  canReset = true,
   onOpenFolder,
   view,
   completedObjects,
@@ -55,6 +61,8 @@ export function TourToolbar({
 }: {
   locale: Locale;
   points: number;
+  unreadCards?: number;
+  canReset?: boolean;
   onOpenFolder: () => void;
   view: TourView;
   completedObjects: number;
@@ -99,7 +107,7 @@ export function TourToolbar({
       </div>
 
       <div className="flex items-center gap-0.5 sm:gap-1">
-        <PointsButton points={points} onClick={onOpenFolder} />
+        <PointsButton points={points} unreadCards={unreadCards} onClick={onOpenFolder} />
         {/* „12/21 Objekte“ las sich wie eine Anzeige, nicht wie ein Weg. Das
             Verb steht jetzt vorn, der Zähler dahinter. */}
         <button
@@ -128,9 +136,11 @@ export function TourToolbar({
         <button
           type="button"
           onClick={onReset}
+          disabled={!canReset}
+          title={t.toolbar.reset}
           aria-label={t.toolbar.reset}
           className={cn(
-            "grid size-11 place-items-center rounded-full text-[var(--color-muted)] transition-colors hover:bg-[var(--color-ink)]/5",
+            "grid size-11 place-items-center rounded-full text-[var(--color-muted)] transition-colors hover:bg-[var(--color-ink)]/5 disabled:opacity-35",
             focusRingTool
           )}
         >

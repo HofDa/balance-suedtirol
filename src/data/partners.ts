@@ -55,12 +55,14 @@ export const sciencePartners: SciencePartner[] = [
     field: "IT:U Linz",
     role: "Interdisciplinary Transformation University Austria, Linz"
   },
-  {
-    slug: "unibz",
-    name: "Camilla Wellstein",
-    field: "Universität Bozen",
-    role: "Freie Universität Bozen"
-  },
+  // Vorübergehend ausgeblendet (Dezember 2026). Zum Wiederaufnehmen einkommentieren;
+  // die Übersetzungen unter `unibz` stehen weiter unten bereit.
+  // {
+  //   slug: "unibz",
+  //   name: "Camilla Wellstein",
+  //   field: "Universität Bozen",
+  //   role: "Freie Universität Bozen"
+  // },
   {
     slug: "eurac",
     name: "Andreas Hilpold & Georg Niedrist",

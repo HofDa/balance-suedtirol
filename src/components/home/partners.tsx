@@ -73,7 +73,7 @@ export function Partners({ locale }: { locale: Locale }) {
             >
               {science.eyebrow}
             </h2>
-            <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-3">
+            <ul className={`grid gap-x-8 gap-y-6 ${scientific.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
               {scientific.map((partner) => (
                 <li
                   key={partner.slug}

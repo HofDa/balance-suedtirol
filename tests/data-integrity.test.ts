@@ -8,6 +8,7 @@ import { getTranslations } from "../src/config/translations";
 import { completedProjects } from "../src/data/achievements";
 import { getNewsItems, newsItems } from "../src/data/news";
 import { getProjects, projects } from "../src/data/projects";
+import { projectImageVariant } from "../src/lib/image-variants";
 
 const PUBLIC_DIR = path.resolve(process.cwd(), "public");
 
@@ -23,6 +24,13 @@ test("alle in projects.ts referenzierten Bilddateien existieren lokal in public/
       fs.existsSync(mainImagePath),
       `Projekt ${project.slug}: Hauptbild '${project.image}' existiert nicht in public/`
     );
+    for (const size of ["sm", "xs"] as const) {
+      const variant = projectImageVariant(project.image, size);
+      assert.ok(
+        fs.existsSync(path.join(PUBLIC_DIR, variant)),
+        `Projekt ${project.slug}: Vorschau '${variant}' existiert nicht in public/`
+      );
+    }
 
     // Vorher/Nachher-Bilder
     if (project.beforeAfter) {

@@ -88,6 +88,7 @@ test("alle Projekt-Standorte liegen geografisch in Südtirol (Bounding Box)", ()
   const MAX_LNG = 12.5;
 
   for (const project of projects) {
+    if (!project.location) continue;
     const { lat, lng } = project.location;
     assert.ok(
       lat >= MIN_LAT && lat <= MAX_LAT,

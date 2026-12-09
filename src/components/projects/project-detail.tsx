@@ -41,7 +41,8 @@ interface ProjectDetailProps {
 
 export function ProjectDetail({ project, otherProjects, locale }: ProjectDetailProps) {
   const copy = getTranslations(locale).projectDetail;
-  const mapUrl = `https://www.openstreetmap.org/?mlat=${project.location.lat}&mlon=${project.location.lng}#map=14/${project.location.lat}/${project.location.lng}`;
+  const { location } = project;
+  const mapUrl = location && `https://www.openstreetmap.org/?mlat=${location.lat}&mlon=${location.lng}#map=14/${location.lat}/${location.lng}`;
   const impactColumns = project.impact.length === 5 ? 5 : 4;
   const supportCopy: ProjectSupportCopy = {
     close: copy.close,
@@ -74,15 +75,16 @@ export function ProjectDetail({ project, otherProjects, locale }: ProjectDetailP
         addressRegion: "Südtirol / Alto Adige",
         addressCountry: "IT"
       },
-      geo: project.locationApproximate ? undefined : {
+      geo: location && !project.locationApproximate ? {
         "@type": "GeoCoordinates",
-        latitude: project.location.lat,
-        longitude: project.location.lng
-      }
+        latitude: location.lat,
+        longitude: location.lng
+      } : undefined
     },
     funder: project.organizationPending ? undefined : {
       "@type": "Organization",
-      name: project.organization
+      name: project.organization,
+      url: project.organizationWebsite
     }
   };
 
@@ -205,7 +207,7 @@ export function ProjectDetail({ project, otherProjects, locale }: ProjectDetailP
             </div>
           </section>
 
-          <section className="mt-16 grid overflow-hidden rounded-[var(--radius-xl)] border border-[var(--color-line)] bg-white lg:grid-cols-[0.78fr_1.22fr]" aria-labelledby="project-location">
+          <section className={`mt-16 grid overflow-hidden rounded-[var(--radius-xl)] border border-[var(--color-line)] bg-white ${mapUrl ? "lg:grid-cols-[0.78fr_1.22fr]" : ""}`} aria-labelledby="project-location">
             <div className="p-6 sm:p-8">
               <h2 id="project-location">
                 <Label as="span" size="section">{copy.location}</Label>
@@ -233,7 +235,14 @@ export function ProjectDetail({ project, otherProjects, locale }: ProjectDetailP
                 )}
                 <div>
                   <dt className="text-xs font-semibold text-[var(--color-muted)]">{copy.organization}</dt>
-                  <dd className="mt-1 text-sm font-semibold text-[var(--color-ink)]">{project.organization}</dd>
+                  <dd className="mt-1 text-sm font-semibold text-[var(--color-ink)]">
+                    {project.organizationWebsite ? (
+                      <a href={project.organizationWebsite} target="_blank" rel="noreferrer" className={`inline-flex min-h-11 items-center gap-2 text-[var(--color-forest)] underline ${focusRing}`}>
+                        {project.organization}
+                        <ExternalLink className="size-4" aria-hidden />
+                      </a>
+                    ) : project.organization}
+                  </dd>
                 </div>
                 {project.organizationAddress && (
                   <div>
@@ -242,20 +251,24 @@ export function ProjectDetail({ project, otherProjects, locale }: ProjectDetailP
                   </div>
                 )}
               </dl>
-              {project.locationApproximate && (
+              {mapUrl && project.locationApproximate && (
                 <p className="mt-5 text-sm leading-6 text-[var(--color-muted)]">{copy.locationApproximate.replace("{municipality}", project.municipality)}</p>
               )}
-              <a href={mapUrl} target="_blank" rel="noreferrer" className={`mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--color-forest)] hover:underline ${focusRing}`}>
-                {copy.openMap}
-                <ExternalLink className="size-4" aria-hidden />
-              </a>
+              {mapUrl && (
+                <a href={mapUrl} target="_blank" rel="noreferrer" className={`mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--color-forest)] hover:underline ${focusRing}`}>
+                  {copy.openMap}
+                  <ExternalLink className="size-4" aria-hidden />
+                </a>
+              )}
             </div>
-            <SouthTyrolMap
-              projects={[project]}
-              activeSlug={project.slug}
-              label={copy.mapLabel}
-              attribution={copy.mapAttribution}
-            />
+            {mapUrl && (
+              <SouthTyrolMap
+                projects={[project]}
+                activeSlug={project.slug}
+                label={copy.mapLabel}
+                attribution={copy.mapAttribution}
+              />
+            )}
           </section>
 
           <section className="mt-20 grid gap-12 lg:grid-cols-2 lg:gap-16">

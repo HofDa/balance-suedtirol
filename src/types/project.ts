@@ -25,11 +25,12 @@ export type Project = {
   comingSoon?: boolean;
   municipality: string;
   organization: string;
+  organizationWebsite?: string;
   /** Träger noch offen; deshalb keinen Prüfhinweis anzeigen. */
   organizationPending?: boolean;
   /** Rechtssitz des Projektträgers, auf der Projektseite unter dem Namen. */
   organizationAddress?: string;
-  location: { lat: number; lng: number };
+  location?: { lat: number; lng: number };
   /** Kartenpunkt bezeichnet nur die ungefähre Ortslage. */
   locationApproximate?: boolean;
   /**

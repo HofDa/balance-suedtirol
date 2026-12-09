@@ -58,6 +58,7 @@ export function SouthTyrolMap({
           />
 
           {ordered.map((project) => {
+            if (!project.location) return null;
             const { x, y } = projectToOutline(project.location.lat, project.location.lng);
             const isActive = project.slug === activeSlug;
             const marker = getProjectCategoryVisual(project.categoryIds[0]).marker;

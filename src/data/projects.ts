@@ -3,6 +3,41 @@ import type { Locale } from "../config/site";
 
 const projectCatalog: Project[] = [
   {
+    slug: "streuobstweide-und-hecken",
+    title: "Streuobstweide und lebendige Hecken",
+    summary: "Am Vereinssitz von Hirtenkultur Südtirol soll eine blumenreiche Weide mit alten Obstsorten und einer 150 Meter langen Hecke entstehen.",
+    description: "Der Verein Hirtenkultur Südtirol VFG trägt das Projekt mit. Am Vereinssitz sollen mindestens 20 Obstbäume alter Sorten gepflanzt und eine 150 Meter lange Hecke aus verschiedenen Sträuchern angelegt werden. Die Fläche soll extensiv beweidet werden, damit die Weide offen bleibt und sich eine Vielfalt an Blumen entwickeln kann. Die Hecke bietet Vögeln Nistplätze und Kleinsäugern Deckung. Die Blüten auf der Weide und an den Gehölzen liefern Insekten Nahrung.",
+    categoryIds: ["cultural-landscapes", "hedges", "meadows-dry-grasslands"],
+    status: "support-needed",
+    municipality: "Südtirol",
+    organization: "Verein Hirtenkultur Südtirol VFG",
+    organizationWebsite: "https://www.hirtenkultursuedtirol.org/",
+    sites: [{ name: "Am Vereinssitz von Hirtenkultur Südtirol", municipality: "Südtirol" }],
+    image: "/projects/streuobstweide-vision.webp",
+    imageCaption: "Vision der geplanten Streuobstweide",
+    supporters: 0,
+    beforeAfter: {
+      before: "/projects/streuobstweide-vorher.webp",
+      after: "/projects/streuobstweide-vision.webp",
+      beforeLabel: "Vorher",
+      afterLabel: "Vision",
+      caption: "Links das Foto der heutigen Weide, rechts eine KI-Visualisierung der geplanten Streuobstweide mit Hecke."
+    },
+    whyItMatters: "Streuobstwiesen und Streuobstweiden waren ein wichtiger Teil der extensiv genutzten Südtiroler Kulturlandschaft. Obstbau und Beweidung fanden auf derselben Fläche statt, während Hecken die Weiden gliederten. Das Projekt greift diese traditionelle Nutzung wieder auf. Es hilft, alte Obstsorten zu erhalten und schafft mit Bäumen, Sträuchern und blumenreichem Grünland verschiedene Lebensräume auf einer Fläche.",
+    impact: [
+      { value: "150 m", label: "Hecke aus unterschiedlichen Sträuchern" },
+      { value: "20+", label: "Obstbäume alter Sorten" },
+      { value: "Blüten", label: "auf einer extensiv genutzten Weide" },
+      { value: "Lebensraum", label: "für Vögel, Kleinsäuger und Insekten" }
+    ],
+    monitoring: {
+      species: "Vögel, Kleinsäuger, Insekten und Blütenpflanzen",
+      surveys: "Noch festzulegen",
+      reporting: "Noch festzulegen",
+      summary: "Wie die Entwicklung der Weide und der Hecke dokumentiert wird, wird in der weiteren Planung festgelegt."
+    }
+  },
+  {
     // Projektbriefing Oktober 2026. Kauf und spätere Unterschutzstellung sind
     // geplant; Budget, genaue Parzelle und Monitoring sind noch offen.
     slug: "frangarter-moeser",
@@ -232,6 +267,34 @@ export const projects: Project[] = projectCatalog.filter(
 
 const projectTranslations: Record<Exclude<Locale, "de">, Record<string, Partial<Project>>> = {
   it: {
+    "streuobstweide-und-hecken": {
+      title: "Pascolo fruttato e siepi vive",
+      summary: "Presso la sede di Hirtenkultur Südtirol è previsto un pascolo ricco di fiori, con varietà frutticole antiche e una siepe lunga 150 metri.",
+      description: "L’associazione Hirtenkultur Südtirol VFG è tra i promotori del progetto. Presso la sua sede è prevista la piantumazione di almeno 20 alberi da frutto di varietà antiche e di una siepe di 150 metri composta da diversi arbusti. Il pascolo estensivo manterrà aperta l’area e favorirà la crescita di diverse specie di fiori. La siepe offrirà siti di nidificazione agli uccelli e riparo ai piccoli mammiferi. I fiori del pascolo e della siepe forniranno nutrimento agli insetti.",
+      municipality: "Alto Adige",
+      sites: [{ name: "Sede di Hirtenkultur Südtirol", municipality: "Alto Adige" }],
+      imageCaption: "Visione del pascolo fruttato previsto",
+      beforeAfter: {
+        before: "/projects/streuobstweide-vorher.webp",
+        after: "/projects/streuobstweide-vision.webp",
+        beforeLabel: "Prima",
+        afterLabel: "Visione",
+        caption: "A sinistra la foto del pascolo attuale, a destra una visualizzazione generata con IA del futuro pascolo con alberi da frutto e siepe."
+      },
+      whyItMatters: "I prati e i pascoli alberati erano una parte importante del paesaggio rurale estensivo dell’Alto Adige. Frutticoltura e pascolo convivevano sugli stessi terreni, mentre le siepi delimitavano i pascoli. Riprendendo questa pratica, il progetto contribuisce a conservare le varietà frutticole antiche e riunisce in un’unica area habitat diversi, tra alberi, arbusti e prati fioriti.",
+      impact: [
+        { value: "150 m", label: "di siepe con diversi arbusti" },
+        { value: "20+", label: "alberi da frutto di varietà antiche" },
+        { value: "Fiori", label: "su un pascolo estensivo" },
+        { value: "Habitat", label: "per uccelli, piccoli mammiferi e insetti" }
+      ],
+      monitoring: {
+        species: "Uccelli, piccoli mammiferi, insetti e piante da fiore",
+        surveys: "Da definire",
+        reporting: "Da definire",
+        summary: "Il metodo per documentare lo sviluppo del pascolo e della siepe sarà definito durante la progettazione."
+      }
+    },
     "frangarter-moeser": {
       title: "Biotopi di collegamento nella Val d’Adige",
       summary: "Un ettaro di terreno frutticolo incolto diventerà una zona umida: una nuova isola di natura nella Val d’Adige e il primo passo verso altri habitat collegati.",
@@ -391,6 +454,34 @@ const projectTranslations: Record<Exclude<Locale, "de">, Record<string, Partial<
     }
   },
   en: {
+    "streuobstweide-und-hecken": {
+      title: "Orchard pasture and living hedgerows",
+      summary: "A flower-rich pasture with heritage fruit trees and a 150-metre hedgerow is planned at the Hirtenkultur Südtirol association’s base.",
+      description: "Verein Hirtenkultur Südtirol VFG is one of the organisations behind the project. Plans for its site include at least 20 heritage fruit trees and a 150-metre hedgerow with a variety of shrubs. Low-intensity grazing will keep the pasture open and allow a range of flowers to grow. The hedgerow will provide nesting sites for birds and shelter for small mammals. Flowers in the pasture and on the shrubs will provide food for insects.",
+      municipality: "South Tyrol",
+      sites: [{ name: "Hirtenkultur Südtirol association’s base", municipality: "South Tyrol" }],
+      imageCaption: "Vision for the planned orchard pasture",
+      beforeAfter: {
+        before: "/projects/streuobstweide-vorher.webp",
+        after: "/projects/streuobstweide-vision.webp",
+        beforeLabel: "Before",
+        afterLabel: "Vision",
+        caption: "The photo on the left shows the pasture today. The AI-generated visualisation on the right shows the planned orchard pasture and hedgerow."
+      },
+      whyItMatters: "Traditional orchard meadows and pastures were an important part of South Tyrol’s low-intensity farming landscape. Fruit trees and grazing animals shared the same land, and hedgerows divided the pastures. By reviving this practice, the project helps preserve heritage fruit varieties and brings together several habitats on one site, from trees and shrubs to flower-rich grassland.",
+      impact: [
+        { value: "150 m", label: "of hedgerow with a variety of shrubs" },
+        { value: "20+", label: "heritage fruit trees" },
+        { value: "Flowers", label: "in a low-intensity pasture" },
+        { value: "Habitat", label: "for birds, small mammals and insects" }
+      ],
+      monitoring: {
+        species: "Birds, small mammals, insects and flowering plants",
+        surveys: "To be decided",
+        reporting: "To be decided",
+        summary: "The next planning phase will establish how to document the development of the pasture and hedgerow."
+      }
+    },
     "frangarter-moeser": {
       title: "Stepping-stone habitats in the Adige Valley",
       summary: "One hectare of fallow orchard land is to become a wetland: a new island of nature in the Adige Valley and a first step towards a network of connected habitats.",

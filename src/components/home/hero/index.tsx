@@ -4,7 +4,6 @@ import { getTranslations } from "@/config/translations";
 import type { Locale } from "@/config/site";
 import { HeroActions } from "./hero-actions";
 import { HeroBackdrop } from "./hero-backdrop";
-import { HeroQuotes } from "./hero-quotes";
 import { Label } from "@/components/ui/label";
 import { focusRingOnDark } from "@/components/ui/focus";
 import { textDisplay } from "@/components/ui/typography";
@@ -27,7 +26,7 @@ export function Hero({ locale }: { locale: Locale }) {
     >
       <HeroBackdrop />
 
-      <Container className="hero-shell relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-center pb-10 pt-[calc(var(--hero-photo-height)-3rem)] lg:grid lg:justify-normal lg:grid-rows-[1fr_auto] lg:items-center lg:gap-6 lg:pt-12">
+      <Container className="hero-shell relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-center pb-10 pt-[calc(var(--hero-photo-height)-3rem)] lg:pt-12">
         <div className="max-w-[48rem]">
           <Label size="block" tone="moss" className="hero-reveal hero-reveal-eyebrow">
             {t.eyebrow}
@@ -51,8 +50,6 @@ export function Hero({ locale }: { locale: Locale }) {
 
           <HeroActions locale={locale} />
         </div>
-
-        <HeroQuotes locale={locale} />
 
         {credit ? (
           <p className="absolute bottom-3 right-5 text-xs font-medium text-white/90 sm:bottom-4 sm:text-sm">

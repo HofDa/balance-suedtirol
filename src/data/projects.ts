@@ -13,12 +13,12 @@ const projectCatalog: Project[] = [
     organization: "Verein Hirtenkultur Südtirol VFG",
     organizationWebsite: "https://www.hirtenkultursuedtirol.org/",
     sites: [{ name: "Am Vereinssitz von Hirtenkultur Südtirol", municipality: "Südtirol" }],
-    image: "/projects/streuobstweide-vision.webp",
+    image: "/projects/streuobstweide-planung.webp",
     imageCaption: "Vision der geplanten Streuobstweide",
     supporters: 0,
     beforeAfter: {
       before: "/projects/streuobstweide-vorher.webp",
-      after: "/projects/streuobstweide-vision.webp",
+      after: "/projects/streuobstweide-planung.webp",
       beforeLabel: "Vorher",
       afterLabel: "Vision",
       caption: "Links das Foto der heutigen Weide, rechts eine KI-Visualisierung der geplanten Streuobstweide mit Hecke."
@@ -276,7 +276,7 @@ const projectTranslations: Record<Exclude<Locale, "de">, Record<string, Partial<
       imageCaption: "Visione del pascolo fruttato previsto",
       beforeAfter: {
         before: "/projects/streuobstweide-vorher.webp",
-        after: "/projects/streuobstweide-vision.webp",
+        after: "/projects/streuobstweide-planung.webp",
         beforeLabel: "Prima",
         afterLabel: "Visione",
         caption: "A sinistra la foto del pascolo attuale, a destra una visualizzazione generata con IA del futuro pascolo con alberi da frutto e siepe."
@@ -463,7 +463,7 @@ const projectTranslations: Record<Exclude<Locale, "de">, Record<string, Partial<
       imageCaption: "Vision for the planned orchard pasture",
       beforeAfter: {
         before: "/projects/streuobstweide-vorher.webp",
-        after: "/projects/streuobstweide-vision.webp",
+        after: "/projects/streuobstweide-planung.webp",
         beforeLabel: "Before",
         afterLabel: "Vision",
         caption: "The photo on the left shows the pasture today. The AI-generated visualisation on the right shows the planned orchard pasture and hedgerow."

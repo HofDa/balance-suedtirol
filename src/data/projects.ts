@@ -27,7 +27,7 @@ const projectCatalog: Project[] = [
     impact: [
       { value: "150 m", label: "Hecke aus unterschiedlichen Sträuchern" },
       { value: "20+", label: "Obstbäume alter Sorten" },
-      { value: "Blüten", label: "auf einer extensiv genutzten Weide" },
+      { value: "Blumenvielfalt", label: "auf einer extensiv genutzten Weide" },
       { value: "Lebensraum", label: "für Vögel, Kleinsäuger und Insekten" }
     ],
     monitoring: {
@@ -285,7 +285,7 @@ const projectTranslations: Record<Exclude<Locale, "de">, Record<string, Partial<
       impact: [
         { value: "150 m", label: "di siepe con diversi arbusti" },
         { value: "20+", label: "alberi da frutto di varietà antiche" },
-        { value: "Fiori", label: "su un pascolo estensivo" },
+        { value: "Varietà di fiori", label: "su un pascolo estensivo" },
         { value: "Habitat", label: "per uccelli, piccoli mammiferi e insetti" }
       ],
       monitoring: {
@@ -472,7 +472,7 @@ const projectTranslations: Record<Exclude<Locale, "de">, Record<string, Partial<
       impact: [
         { value: "150 m", label: "of hedgerow with a variety of shrubs" },
         { value: "20+", label: "heritage fruit trees" },
-        { value: "Flowers", label: "in a low-intensity pasture" },
+        { value: "Flower diversity", label: "in a low-intensity pasture" },
         { value: "Habitat", label: "for birds, small mammals and insects" }
       ],
       monitoring: {

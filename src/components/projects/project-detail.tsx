@@ -311,7 +311,7 @@ export function ProjectDetail({ project, otherProjects, locale }: ProjectDetailP
                   } ${index % impactColumns < impactColumns - 1 ? (impactColumns === 5 ? "lg:pr-6" : "lg:pr-10") : ""}`}
                 >
                   <dt className="mt-3 max-w-[24ch] text-sm leading-6 text-[var(--color-muted)]">{metric.label}</dt>
-                  <dd className="whitespace-nowrap font-display text-[clamp(2rem,3.4vw,3rem)] leading-none tracking-[-0.035em] tabular-nums text-[var(--color-forest)]">
+                  <dd className="hyphens-auto [overflow-wrap:anywhere] font-display text-[clamp(2rem,3.4vw,3rem)] leading-none tracking-[-0.035em] tabular-nums text-[var(--color-forest)]">
                     {metric.value}
                   </dd>
                 </div>
